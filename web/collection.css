@@ -1,0 +1,164 @@
+/* Queue preview uses the library palette and the cover beneath it. */
+#queuePeek {
+  position:fixed; z-index:19; width:min(302px,calc(100vw - 18px)); padding:0 7px 7px;
+  color:var(--ink); border-radius:20px; border:1px solid color-mix(in srgb,var(--panel) 63%,white 37%);
+  background:var(--panel); box-shadow:0 16px 44px #02131f32,0 3px 10px #02131f1a;
+  pointer-events:none; visibility:hidden; opacity:0;
+  transform:translateY(var(--peek-y,6px)) scale(.957);
+  transition:transform 158ms cubic-bezier(.2,.8,.25,1),opacity 130ms ease,visibility 0s linear 160ms;
+}
+.glass #queuePeek {
+  backdrop-filter:blur(26px) saturate(152%);
+  background:linear-gradient(135deg,
+    color-mix(in srgb,var(--tip-a,var(--accent)) 8%,transparent),
+    color-mix(in srgb,var(--tip-b,var(--accent)) 4%,transparent)),
+    color-mix(in srgb,var(--panel) 87%,transparent);
+}
+.dark #queuePeek { border-color:#ffffff26; box-shadow:0 14px 42px #0005,0 2px 9px #0003 }
+#queuePeek.shown {
+  visibility:visible; pointer-events:auto; opacity:1; transform:none;
+  transition:opacity 80ms ease-out,transform 110ms cubic-bezier(.18,.9,.25,1.04);
+}
+.queuePeeking #tip, :root:has(#list.sorting) #tip { opacity:0; visibility:hidden }
+.peekTabs {
+  position:relative; height:40px; display:flex; align-items:stretch; justify-content:space-between;
+  margin:0 6px; border-bottom:1px solid var(--line);
+}
+.peekTab {
+  height:auto; width:auto; min-width:0; padding:2px 4px 0; border-radius:8px;
+  white-space:nowrap; color:var(--faint); font-weight:500; font-size:13px;
+}
+.peekTab:hover { background:none; color:var(--ink) }
+.peekTab[aria-pressed=true] { color:var(--ink); font-weight:700 }
+.peekUnderline {
+  position:absolute; left:0; bottom:-1px; width:19px; height:2.5px; border-radius:3px;
+  background:var(--accent); transition:transform .2s cubic-bezier(.2,.78,.2,1),background-color var(--accent-ease);
+}
+.peekHeader {
+  display:flex; align-items:center; gap:6px; height:34px;
+  margin:0 10px; font-size:12px; color:var(--faint);
+}
+.peekHeader svg { width:15px; height:15px; color:var(--accent) }
+.peekHeader strong { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:550 }
+.peekHeader button {
+  width:auto; min-width:0; height:26px; gap:5px; border-radius:8px; margin-left:-6px;
+  padding-inline:6px 8px; color:var(--ink); font-size:13px; font-weight:550;
+}
+.peekHeader .peekPlayAll svg { width:13px; height:13px }
+.peekHeader .peekBack { gap:2px; flex:0 1 auto; overflow:hidden }
+.peekBack strong { font-weight:600; flex:0 1 auto }
+.peekCount,.peekTime { margin-left:auto; color:var(--faint); font-size:12px; flex:none; font-variant-numeric:tabular-nums }
+.peekPlaylist {
+  width:100%; height:50px; display:flex; align-items:center; gap:10px; padding:0 9px 0 7px;
+  border-radius:12px; text-align:left; justify-content:flex-start;
+}
+.peekPlaylist:active { transform:scale(.98) }
+.peekPlaylist > svg { color:var(--faint); width:15px; height:15px; transform:rotate(180deg) }
+.peekCover {
+  display:grid; place-items:center; flex:none; border-radius:7px; overflow:hidden; width:33px; height:39px;
+  background:var(--active); color:var(--accent);
+}
+.peekCover img { width:100%; height:100%; object-fit:cover; min-height:0 }
+.peekCover svg { width:16px; height:16px }
+.peekPlaylist.fromHere strong { color:var(--accent) }
+.peekEmpty {
+  height:100%; display:flex; align-items:center; justify-content:center; text-align:center;
+  padding-inline:8px; color:var(--faint); font-size:13px;
+}
+@media(max-width:300px){
+  .peekTabs { margin-inline:3px }
+  .peekTab { padding-inline:2px; font-size:12px }
+}
+@media(prefers-reduced-motion:reduce){
+  .peekUnderline,.peekTab,.peekPlaylist { transition:none }
+}
+.peekTracks { position:relative; overflow:auto; scrollbar-width:thin; scrollbar-color:transparent transparent; overscroll-behavior:contain }
+.peekTracks:hover { scrollbar-color:color-mix(in srgb,var(--accent) 32%,transparent) transparent }
+.peekSong {
+  width:100%; height:50px; justify-content:flex-start; padding:0 10px 0 7px; gap:10px;
+  text-align:left; border-radius:12px; display:flex; transition:background-color 125ms,transform 110ms;
+}
+.peekSong:active { transform:scale(.982) }
+.peekSong:focus-visible { outline:1.5px solid var(--accent); outline-offset:-2px }
+.peekSong img { width:36px; height:36px; object-fit:cover; border-radius:8px; background:var(--active); flex:none }
+.peekMeta { min-width:0; flex:1 }
+.peekMeta>* { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.peekMeta strong { font-size:14px; font-weight:600; line-height:20px }
+.peekMeta small { font-size:12px; line-height:17px; color:var(--faint) }
+.peekSong[aria-current] { background:var(--active); color:var(--accent) }
+.peekSong[aria-current]:hover { background:color-mix(in srgb,var(--active) 94%,var(--accent-fill)) }
+.peekSong .equal { margin:0 1px 0 4px; justify-content:center }
+#list { overflow-anchor:none }
+@media (max-width:420px) { #queuePeek { width:min(278px,calc(100vw - 18px)) } }
+#list .track { touch-action:pan-y; scale:1; transition:scale 185ms cubic-bezier(.2,.78,.2,1),background-color .16s,box-shadow .18s }
+#list .thumb img { -webkit-user-drag:none }
+#list.sorting,#list.sorting * { cursor:grabbing }
+#list.sorting .track:not(.lifted) { transition:transform 172ms cubic-bezier(.21,.82,.25,1),background-color .15s }
+#list.sorting .track:not(.current,.lifted):hover { background:transparent }
+#list.sorting .track .more { display:none }
+#list.sorting .track .length { visibility:visible }
+#list.sorting .track .thumb:after { display:none }
+#list.sorting .track .thumb svg { opacity:0 }
+#list.sorting .track.lifted {
+  z-index:3; content-visibility:visible; scale:1.023;
+  will-change:transform; background:color-mix(in srgb,var(--panel) 92%,var(--accent));
+  box-shadow:0 10px 22px #051f2c2e,0 2px 5px #091f281a,inset 0 0 0 1px #ffffff4a;
+}
+.dark #list.sorting .track.lifted { background:color-mix(in srgb,var(--panel) 84%,var(--accent-fill)); box-shadow:0 12px 22px #0005,0 2px 6px #0003,inset 0 0 0 1px #ffffff21 }
+#list.sorting .track.lifted.current { background:var(--active) }
+#list .track.armed:not(.current) { background:var(--hover) }
+#list .track.armed .length { visibility:hidden }
+#list .track.armed .trash {
+  display:inline-flex; color:#c83c43; background:#f451591b;
+  animation:revealTrash 195ms cubic-bezier(.2,.88,.25,1.17);
+}
+#list .track.armed .trash svg { width:17px; height:17px; stroke-width:1.75 }
+.dark #list .track.armed .trash { color:#ff9897; background:#ff89891e }
+#list .track.armed .trash:hover { background:#da4951; color:white }
+@keyframes revealTrash { from { opacity:0; transform:translateX(7px) scale(.7) } to { opacity:1; transform:none } }
+#list.removing .track { pointer-events:none }
+#notice.undoable { display:flex; gap:15px; align-items:center; pointer-events:auto; z-index:18; padding:7px 10px 7px 16px }
+#notice.undoable button { width:auto; height:29px; padding:0 10px; background:var(--hover); color:var(--accent); font-size:14px; font-weight:600 }
+#notice.undoable button:hover { background:color-mix(in srgb,var(--accent) 14%,transparent) }
+@media (prefers-reduced-motion:reduce){
+  #queuePeek,#queuePeek.shown,#list .track,#list.sorting .track:not(.lifted),#list .track.armed .trash,.peekSong {
+    transition:none; animation:none;
+  }
+  #list.sorting .track.lifted { scale:1 }
+}
+
+/* A clipped, smaller lift leaves a finger-width of space for the action.
+   The scrollport itself remains the capture target across edge scrolling. */
+.peekTracks { overflow-anchor:none; overflow-x:hidden; padding-inline:4px }
+.peekSong {
+  position:relative; align-items:center; cursor:pointer; touch-action:pan-y; user-select:none;
+  transition:scale .18s cubic-bezier(.2,.78,.2,1),background-color .16s,box-shadow .18s,color var(--accent-ease);
+}
+.peekSong:hover { background:var(--hover) }
+.peekSong[aria-current]:hover { background:color-mix(in srgb,var(--active) 94%,var(--accent-fill)) }
+.peekSong:active { transform:none }
+.peekSong:not(.lifted):active { scale:.984 }
+.peekTracks.sorting,.peekTracks.sorting * { cursor:grabbing }
+.peekTracks.sorting .peekSong:not(.lifted) { transition:transform .17s cubic-bezier(.2,.8,.24,1) }
+.peekTracks.sorting .peekSong:not([aria-current],.lifted):hover { background:transparent }
+.peekTracks.sorting .lifted {
+  z-index:2; scale:1.021; will-change:transform;
+  background:color-mix(in srgb,var(--panel) 88%,var(--accent));
+  box-shadow:0 6px 14px #06162033,0 1px 3px #1129321c,inset 0 0 0 1px #ffffff28;
+}
+.peekSong.armed:not([aria-current]) { background:var(--hover) }
+.peekSong.armed :is(.peekTime,.equal) { display:none }
+.peekSong .trash {
+  width:28px; height:28px; border-radius:50%; background:#f451591b; color:#bf343d;
+  animation:revealTrash 185ms cubic-bezier(.2,.88,.25,1.17);
+}
+.peekSong .trash svg { width:16px; height:16px }
+.dark .peekSong .trash { background:#ff89891e; color:#ff9897 }
+.peekSong .trash:hover { background:#da4951; color:white }
+.peekTracks.removing .peekSong { pointer-events:none }
+#notice.undoable { z-index:22 }
+.compact #notice.undoable { top:7px; bottom:auto; padding:4px 7px 4px 12px; font-size:13px }
+@media(prefers-reduced-motion:reduce) {
+  .peekTracks.sorting .peekSong,.peekTracks .peekSong,.peekSong .trash { transition:none!important; animation:none }
+  .peekTracks.sorting .lifted { scale:1 }
+}

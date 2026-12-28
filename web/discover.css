@@ -1,0 +1,47 @@
+/* Artwork and lyrics settings inherit Sona's palette and panel geometry. */
+#pane .matchEntry { width:100%;justify-content:flex-start;gap:13px;text-align:left;min-height:66px;height:auto;border-radius:14px;padding:12px 16px;color:var(--ink);background:var(--active);margin:2px 0 6px }
+.matchEntry:hover { filter:brightness(1.06) }
+.matchEntry>svg { width:25px;height:25px;color:var(--accent) }
+.matchEntry strong,.matchEntry small,.matchTrack small,.matchTrack strong,.matchCounts span,.matchCounts strong { display:block }
+.matchEntry small,.matchTrack small,.matchSummary span,.matchCounts span { color:var(--faint);font-size:12px;margin-top:3px }
+.matchNext { margin-left:auto;transform:rotate(180deg) }
+.matchNext svg { width:16px }
+#pane.matches { padding-top:14px;overflow-x:hidden }
+.matchCard { padding:16px 19px;border-radius:18px;background:linear-gradient(130deg,var(--active),var(--hover));border:1px solid var(--line) }
+.matchSummary,.matchCounts,.matchTrack,.matchActions,.listenActions { display:flex;align-items:center;gap:12px }
+.matchSummary { justify-content:space-between }
+.matchCounts { gap:26px;margin-block:12px }
+.matchCounts>div { flex:1;min-width:0 }
+.matchCounts strong { font:600 24px/1.4 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums }
+.matchRail { height:4px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden;margin-top:4px }
+.matchRail i { display:block;background:var(--accent);height:100%;border-radius:inherit;transition:width .22s }
+.matchTrack { border-top:1px solid var(--line);padding-top:13px;margin-top:18px }
+.matchTrack img { width:42px;height:42px;object-fit:cover;border-radius:9px }
+.matchTrack>div,.matchTrack strong,.matches .setting>div { min-width:0 }
+.matchTrack strong { white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
+.matchActions,.listenActions { flex-wrap:wrap;gap:7px }
+.matchActions:not(:empty) { margin-top:5px }
+.matchActions button.quiet,.matches button.quiet,.listenActions button { height:33px; padding-inline:12px; font-size:13px; margin-top:4px }
+.listenActions { justify-content:center }
+.matchConsent,.matchHint,.matchPath,.matchCredit,.originNote,.matchLink,.matchBusy { line-height:1.58;overflow-wrap:anywhere }
+.matchConsent { margin:0 1px 6px; user-select:text }
+.matchHint,.matchLink,.matchBusy,.matchCredit,.originNote { color:var(--faint);font-size:12px;margin:8px 0 0;display:block;white-space:pre-line;user-select:text }
+.matchCredit summary { cursor:pointer;color:var(--accent);font-size:13px }
+.matchDetails { margin:15px 0 8px }
+.matchDetails summary { font-size:14px;font-weight:600 }
+.matchLink { color:var(--accent);line-height:1.38 }
+.matchBusy { color:var(--accent);font-weight:600 }
+.matchBusy:before { content:"";display:inline-block;margin-right:8px;height:7px;width:7px;border-radius:50%;background:currentColor;animation:pulseMatch 1.2s ease-in-out infinite alternate }
+@keyframes pulseMatch { to {opacity:.27} }
+@media(prefers-reduced-motion:reduce){.matchBusy:before{animation:none}}
+.matchCard .quiet:hover,.listenActions .quiet:hover,.matches .quiet:hover { background:var(--active) }
+.originNote { padding-block:8px 20px }
+#pane .matchText,.emptyShelf button.matchText { color:var(--accent);font-size:13px;width:auto;padding-inline:12px;margin-top:6px }
+.lyrics .emptyShelf { text-align:center;justify-content:center;padding-inline:6px }
+.lyrics .emptyShelf p { max-width:330px;font-size:14px }
+#miniLyrics .emptyShelf { height:100%;gap:2px }
+#miniLyrics .emptyShelf p { margin:4px 0 }
+#miniLyrics .emptyShelf button { height:30px }
+#miniLyrics .emptyShelf>svg { width:26px;height:26px }
+@container library (width < 410px){.matches .setting{gap:8px}.matchCard{padding:13px}.matchCounts{gap:16px}.matchTrack{gap:8px}.matchTrack img{width:35px;height:35px}}
+

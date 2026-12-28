@@ -1,0 +1,255 @@
+﻿/* Playlists stay in the same pane as the other three views. */
+#library #tabs > button#newPlaylist {
+  margin:0; width:auto; height:32px; gap:4px; border-radius:16px; padding:0 13px 0 10px;
+  color:var(--accent); background:var(--active); white-space:nowrap; font-size:13px; font-weight:600;
+}
+#library #tabs > button#newPlaylist:hover { background:color-mix(in srgb,var(--accent) 15%,var(--active)) }
+#tabs nav #shelves.selected:after { width:min(100%,27px) }
+#newPlaylist svg { width:16px; height:16px; stroke-width:2 }
+#library #list.playlistGrid {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(142px,25cqw,175px)),1fr));
+  grid-auto-rows:max-content; align-content:start; gap:clamp(13px,2.65cqw,20px);
+  --inset:clamp(7px,calc(7cqw - 9px),var(--gutter));
+  padding:21px max(4px,calc(var(--inset) - 6px)) 25px var(--inset);
+}
+.playlistEmpty { grid-column:1/-1; height:min(52vh,380px); gap:2px }
+.playlistEmpty>svg { color:var(--accent) }
+.playlistEmpty p { margin:12px 0 15px; font-size:15px }
+.playlistEmpty button { border-radius:18px }
+.playlistEmpty button svg { width:17px }
+.playlistCard {
+  --reveal:0; --action-hit:none;
+  position:relative; isolation:isolate; min-width:0; aspect-ratio:4/5; container:album / inline-size;
+  width:100%; border-radius:16px; color:#fff; overflow:hidden;
+  background:radial-gradient(ellipse at 68% 8%,var(--accent-fill),transparent 79%),linear-gradient(130deg,var(--accent-deep),#11161d);
+  box-shadow:0 4px 11px #0c182014; transition:box-shadow .18s ease,transform .2s cubic-bezier(.2,.77,.18,1);
+}
+.playlistCard:after {
+  content:''; position:absolute; pointer-events:none; inset:0; border-radius:inherit;
+  box-shadow:inset 0 0 0 1px #ffffff1c,inset 0 -1px 1px #0000000d;
+}
+/* The article stays still while the cover and controls move. All children
+   share one hover area. Keyboard focus and touch can reach the same actions. */
+.playlistCard:is(:hover,:has(:focus-visible)) {
+  --reveal:1; --action-hit:auto;
+  box-shadow:0 8px 17px #06142126;
+}
+@media (hover:none) and (pointer:coarse) {
+  .playlistCard { --reveal:1; --action-hit:auto }
+}
+.playlistCard:has(.openPlaylist:active) { transform:scale(.984) }
+.openPlaylist,.openPlaylist:hover,.openPlaylist:active {
+  position:absolute; inset:0; width:100%; height:100%; background:transparent;
+  justify-content:flex-start; align-items:flex-end; text-align:left; border-radius:inherit; transform:none;
+}
+.openPlaylist:focus-visible { outline:3px solid var(--accent); outline-offset:-3px }
+.openPlaylist img,.openPlaylist:after {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center;
+  transition:transform .36s cubic-bezier(.21,.74,.18,1); pointer-events:none;
+}
+.playlistCard:is(:hover,:has(:focus-visible)) .openPlaylist img { transform:scale(1.032) }
+.openPlaylist:after {
+  opacity:var(--reveal); transition:opacity .17s ease;
+  content:''; background:linear-gradient(0deg,#05070ee0 0%,#06091199 19%,#090c1428 41%,transparent 58%);
+}
+.blankRecord {
+  position:absolute; width:68%; aspect-ratio:1; top:50%; left:16%; border-radius:50%;
+  translate:0 calc(-50% - 20% * var(--reveal)); transition:translate .21s cubic-bezier(.22,.75,.18,1);
+  background:conic-gradient(from 80deg,#ffffff08,#ffffff4d,#ffffff08,#ffffff12,#ffffff4a,#ffffff08);
+  display:grid; place-items:center; box-shadow:inset 0 0 0 1px #ffffff1c,0 6px 18px #06132018;
+}
+.blankRecord:before { content:''; position:absolute; inset:21%; border:1px solid #ffffff33; border-radius:50%; box-shadow:0 0 0 8px #ffffff0b }
+.blankRecord svg { opacity:var(--reveal); transition:opacity .15s ease; width:23%; height:23%; color:#ffffffb5; stroke-width:1.45 }
+.playlistCaption {
+  opacity:var(--reveal); translate:0 calc(5px * (1 - var(--reveal)));
+  transition:opacity .15s ease,translate .18s cubic-bezier(.22,.75,.18,1);
+  z-index:1; pointer-events:none; width:100%; text-shadow:0 1px 6px #0006;
+  padding:0 clamp(51px,32cqw,64px) clamp(12px,7.6cqw,17px) clamp(12px,8cqw,18px);
+}
+.playlistCaption strong,.playlistCaption small,.playlistHeading strong,.playlistHeading small {
+  display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.playlistCaption strong {
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow-wrap:anywhere; white-space:normal;
+  font-size:clamp(15px,9.6cqw,20px); font-weight:650; line-height:1.38;
+}
+.playlistCaption small { font-size:clamp(12px,7.5cqw,14px); opacity:.88; margin-top:2px }
+.playlistCard button:not(.openPlaylist) {
+  opacity:var(--reveal); pointer-events:var(--action-hit);
+  scale:calc(.91 + .09 * var(--reveal));
+  transition:opacity .14s ease,scale .18s cubic-bezier(.22,.75,.18,1),transform .14s,background .14s,color .14s;
+  position:absolute; z-index:2; right:clamp(11px,7cqw,16px); bottom:clamp(13px,8cqw,18px);
+  width:clamp(30px,19cqw,39px); height:auto; aspect-ratio:1;
+  border-radius:50%; background:#ffffffef; color:#1b2027; box-shadow:0 2px 8px #0002;
+}
+.playlistCard :is(.playPlaylist,.fillPlaylist) svg { width:51%; height:51% }
+.playlistCard button.changeCover {
+  top:10px; right:10px; bottom:auto; width:clamp(26px,16cqw,32px); background:#11151d61; color:white;
+  border:1px solid #ffffff2b; box-shadow:0 1px 4px #0001; backdrop-filter:blur(14px);
+}
+.changeCover svg { width:15px; height:15px }
+.playlistCard button:not(.openPlaylist):hover { transform:scale(1.07); background:#fff; color:#171c23 }
+.playlistCard button:not(.openPlaylist):active { transform:scale(.95) }
+#playlistHeader {
+  display:flex; align-items:center; gap:clamp(4px,1.6cqw,12px); flex:none;
+  margin:0 clamp(7px,calc(7cqw - 9px),var(--gutter)); padding:15px 0 14px; border-bottom:1px solid var(--line);
+}
+#playlistHeader button { width:30px; height:32px; color:var(--faint); border-radius:10px }
+#playlistHeader #playlistBack { margin-left:-6px }
+#playlistHeader #manageList { margin-left:-3px }
+#playlistHeader #playlistArt {
+  width:clamp(37px,9cqw,54px); height:auto; aspect-ratio:1; position:relative; overflow:hidden;
+  color:var(--accent); background:var(--active); opacity:1; border-radius:11px;
+}
+#playlistArt img { width:100%; height:100%; object-fit:cover }
+#playlistArt img+svg { position:absolute; inset:0; width:100%; height:100%; padding:29%; color:white; opacity:0; background:#0e151971; transition:opacity .16s }
+#playlistArt:is(:hover,:focus-visible) img+svg { opacity:1 }
+.playlistHeading { flex:1; min-width:0 }
+.playlistHeading strong { font-size:17px; line-height:1.52; font-weight:650 }
+.playlistHeading small { color:var(--muted); font-size:13px; margin-top:1px }
+@container library (width < 452px) {
+  #library #tabs > button#newPlaylist { width:30px; height:30px; padding:0 }
+  #newPlaylist span+span { display:none }
+}
+@container library (width < 322px) {
+  #library #tabs nav button,#library #tabs nav button.selected { font-size:clamp(11px,4.5cqw,13px) }
+  #library #tabs nav { gap:clamp(3px,calc(14cqw - 26px),9px) }
+  #playlistHeader #addSongs { display:none }
+  #playlistHeader { padding-block:10px }
+  #playlistHeader button { width:25px }
+  #library #list.playlistGrid { padding-top:15px }
+}
+@container library (width < 217px) {
+  #library #tabs:has(#newPlaylist:not([hidden])) nav button { font-size:10px }
+  #library #tabs > button#newPlaylist { width:24px; height:24px }
+}
+
+/* A sheet with the player's cover-derived palette and a quiet focus ring. */
+#dialog {
+  --sheet:color-mix(in srgb,var(--accent-fill) 6%,var(--panel));
+  --edge:color-mix(in srgb,var(--ink) 10%,transparent);
+  background:radial-gradient(ellipse at 3% 0,color-mix(in srgb,var(--accent-fill) 11%,transparent),transparent 68%),var(--sheet);
+  padding:23px 24px 21px; border-radius:23px; border:1px solid var(--edge);
+  box-shadow:inset 0 1px 0 #ffffff24,0 22px 70px #070a1433,0 3px 13px #070a1412;
+  scrollbar-width:thin; max-height:calc(100vh - 34px);
+}
+.dark #dialog { --sheet:color-mix(in srgb,var(--accent-fill) 8%,#171c23) }
+.glass #dialog {
+  background-color:color-mix(in srgb,var(--sheet) 91%,transparent);
+  backdrop-filter:blur(32px) saturate(135%);
+}
+#dialog::backdrop { background:#080e193d; backdrop-filter:blur(7px) }
+#dialog .dialogHeading { display:flex; gap:12px; align-items:center; margin:0 0 18px; min-width:0 }
+#dialog h3 { margin:0; font-weight:650; font-size:18px; line-height:1.52 }
+#dialogMark {
+  width:38px; height:38px; flex:none; border-radius:12px; display:grid; place-items:center;
+  color:var(--accent); background:color-mix(in srgb,var(--accent-fill) 19%,transparent);
+  box-shadow:inset 0 1px 0 #ffffff20;
+}
+#dialogMark svg { width:22px; height:22px; stroke-width:1.85 }
+#dialog[data-kind=name] #dialogMark {
+  position:relative; isolation:isolate; background:none; box-shadow:none; width:48px; height:38px;
+  display:flex; justify-content:flex-start; align-items:center;
+}
+#dialog[data-kind=name] #dialogMark:before {
+  position:absolute; z-index:-1; content:''; width:34px; height:34px; right:0; border-radius:50%;
+  background:radial-gradient(circle,#16191e 0 5%,var(--accent-fill) 6% 29%,transparent 31%),
+    conic-gradient(from 30deg,#171921,#494d54 15%,#101217 32%,#15171a 50%,#41474f 65%,#101016 83%,#171921);
+  box-shadow:0 2px 5px #07091030,inset 0 0 0 1px #ffffff24;
+}
+#dialog[data-kind=name] #dialogMark svg {
+  width:35px; height:35px; padding:8px; color:#fff; stroke-width:2; border-radius:8px;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--accent-fill) 76%,white),var(--accent-deep));
+  box-shadow:inset 0 1px #ffffff42,0 2px 6px #07091024;
+}
+#dialog footer { gap:9px; margin-top:18px; align-items:center }
+#dialog footer button { font-weight:600; height:35px; min-width:69px; border-radius:20px; padding-inline:17px; font-size:14px }
+#dialog footer button[value=cancel] { color:var(--faint) }
+#dialog footer .primary { color:var(--panel); background:var(--accent); min-width:80px }
+#dialog footer .primary:disabled { opacity:.48 }
+#dialog footer .primary:not(:disabled):hover { filter:brightness(1.065); transform:translateY(-1px) }
+#dialog footer .primary:not(:disabled):active { transform:scale(.96) }
+#dialog[data-kind=delete] :is(#dialogMark,.primary) { background:#df5158; color:white }
+#dialog .nameField {
+  height:46px; border:1px solid var(--edge); padding:0 14px; border-radius:13px;
+  background:#ffffffa6; font-size:15px; caret-color:var(--accent); transition:border-color .16s,box-shadow .16s;
+}
+.dark #dialog .nameField { background:#070e192b }
+#dialog .nameField::placeholder { color:var(--muted); opacity:.87 }
+#dialog .nameField:focus { border-color:color-mix(in srgb,var(--accent) 62%,transparent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent-fill) 14%,transparent) }
+.playlistName { position:relative }
+#dialog .playlistName input { padding-right:67px }
+.nameCount { position:absolute; top:0; right:15px; font-size:12px; line-height:46px; color:var(--muted); font-variant-numeric:tabular-nums }
+.nameWarning:not(:empty) { display:block; margin:8px 0 0 3px; color:#b82f45; font-size:13px }
+.dark .nameWarning { color:#ffa5ac }
+#dialog .optionRow img { flex:none; width:34px; height:34px; object-fit:cover; border-radius:7px }
+#dialog .picker .optionRow { padding-block:7px }
+#dialog .optionRow:has(:checked) { background:var(--active) }
+#dialog .optionRow:has(:checked)+.optionRow:has(:checked) { margin-top:2px }
+#dialog .optionRow input[type=checkbox] { margin:0 2px; accent-color:var(--accent-fill) }
+.noMatch { text-align:center; color:var(--muted); font-size:14px; grid-column:1/-1 }
+#dialog[data-kind=covers] { width:min(472px,90%) }
+.coverPicker .autoCover {
+  width:100%; height:auto; padding:9px 12px 9px 9px; gap:12px; border-radius:12px;
+  color:var(--ink); font-size:14px; font-weight:600; background:var(--hover); margin-bottom:16px;
+}
+.autoCover img { width:35px; height:35px; border-radius:7px; object-fit:cover }
+.autoCover span { flex:1; text-align:left }
+.autoCover svg { opacity:0; width:18px; height:18px; stroke-width:2.45 }
+.autoCover[aria-pressed=true] { color:var(--accent); background:var(--active) }
+.autoCover[aria-pressed=true] svg { opacity:1 }
+.coverHint { font-size:13px; color:var(--muted) }
+.coverChoices {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(min(84px,100%),1fr)); gap:14px 11px;
+  padding:4px 4px 2px; margin:8px -4px 0; max-height:min(41vh,365px);
+  scrollbar-width:thin; overflow:auto; align-content:start; overscroll-behavior:contain;
+}
+.coverChoice {
+  display:flex; flex-direction:column; align-items:stretch; padding:0; min-width:0; width:100%; height:auto;
+  gap:6px; font-size:13px; text-align:left; font-weight:400; line-height:1.55;
+}
+.coverChoice:hover { background:none }
+.coverChoice span:last-child { text-overflow:ellipsis; white-space:nowrap; overflow:hidden }
+.coverTile { width:100%; aspect-ratio:1; position:relative; border-radius:11px; background:var(--hover) }
+.coverTile img { width:100%; height:100%; object-fit:cover; border-radius:inherit; position:absolute; inset:0 }
+.coverChoice:hover .coverTile { filter:brightness(1.1) }
+.coverTile svg {
+  position:absolute; right:6px; bottom:6px; opacity:0; transform:scale(.65); transition:transform .16s,opacity .16s;
+  width:22px; height:22px; padding:4px; color:var(--panel); background:var(--accent); box-shadow:0 1px 4px #0003;
+  border-radius:50%; stroke-width:3;
+}
+.coverChoice[aria-pressed=true] { color:var(--accent); font-weight:600 }
+.coverChoice[aria-pressed=true] .coverTile { outline:2px solid var(--accent); outline-offset:2px }
+.coverChoice[aria-pressed=true] svg { opacity:1; transform:scale(1) }
+@media (prefers-reduced-motion:reduce) {
+  .playlistCard,.playlistCard button,.playlistCard button:not(.openPlaylist),.openPlaylist img,
+  .openPlaylist:after,.playlistCaption,.blankRecord,.blankRecord svg,.coverTile svg,#playlistArt svg { transition:none }
+  .playlistCard:is(:hover,:has(:focus-visible)) .openPlaylist img { transform:none }
+  .blankRecord { translate:0 -64% }
+}
+
+/* About shares the in-app modal, color palette and keyboard behavior. */
+#dialog[data-kind=about] { width:min(444px,92%); padding:24px }
+#dialog[data-kind=about] .dialogHeading { margin-bottom:14px }
+#dialog[data-kind=about] #dialogMark {
+  width:48px; height:48px; background:#050506; color:white; border-radius:14px;
+}
+#dialog[data-kind=about] .emblem { scale:.94 }
+#dialog[data-kind=about] h3 { font:700 22px/1.2 "Segoe UI",sans-serif; letter-spacing:-.5px }
+#dialog[data-kind=about] h3 small { display:block; font:500 13px/1.45 "Segoe UI",sans-serif; color:var(--faint); letter-spacing:0; margin-top:2px }
+.musicAbout { font-size:14px; line-height:1.65 }
+.musicAbout p { margin:0; color:var(--faint); text-wrap:pretty }
+.aboutLibrary { margin:16px 0 12px; padding:14px 16px; border:1px solid var(--edge); border-radius:15px; background:var(--hover) }
+.aboutLibrary strong { display:block; font-size:16px; font-weight:650; margin-bottom:3px }
+.aboutLibrary small { display:block; font-size:12px; margin-top:3px; color:var(--faint) }
+.aboutLinks { display:flex; gap:8px; flex-wrap:wrap; margin-top:13px }
+.aboutLinks button.textBtn { font-size:13px; height:32px; padding-inline:12px; border-radius:9px }
+.aboutLinks button.textBtn:hover { color:var(--ink); filter:none }
+#dialog .aboutFolder { color:var(--accent); padding:0 8px; margin-left:-8px; font-size:13px; height:32px }
+#dialog .aboutFolder svg { width:16px; height:16px }
+#dialog[data-kind=about] footer { margin-top:-34px; pointer-events:none }
+#dialog[data-kind=about] footer button[value=cancel] { display:none }
+#dialog[data-kind=about] footer button[value=ok] { pointer-events:auto }
+@media (max-width:365px) {
+  #dialog[data-kind=about] footer { margin-top:9px }
+}

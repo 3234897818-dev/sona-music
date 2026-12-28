@@ -1,0 +1,322 @@
+﻿/* Use a fixed line box. Scaling changes the visual focus, never the scroll geometry. */
+#pane.lyrics { overflow:hidden }
+.lyrics .lines {
+  min-height:0; overflow-anchor:none; overscroll-behavior:contain; scrollbar-gutter:auto;
+  mask-image:linear-gradient(transparent,#000 12%,#000 82%,transparent);
+}
+.lines:not(.plain) { padding:0 1px 0 0 }
+.lines:not(.plain)::before,.lines:not(.plain)::after { content:""; display:block; height:calc(42% - 35px) }
+.lines:not(.plain)::after { height:58% }
+.lines .line {
+  line-height:1.44; font-size:clamp(19px,calc(2.6cqw + 10px),28px);
+  padding:clamp(9px,1.75cqw,15px) 2px; color:var(--ink);
+  text-wrap:pretty; font-weight:650; letter-spacing:-.015em;
+  --ratio:.88; --fade:.38;
+  transform:scale(var(--ratio)); opacity:var(--fade); transform-origin:left center;
+  transition:opacity .32s ease,transform .39s cubic-bezier(.2,.74,.24,1),color .24s ease;
+}
+.libraryFull .lines .line { transform-origin:center; max-width:840px; margin-inline:auto }
+.lines .line.mid { --fade:.5; --ratio:.89 }
+.lines .line.near { --fade:.68; --ratio:.92 }
+.lines .line.active { --fade:1; --ratio:1 }
+.lines .line:not(.active):hover { --fade:.94; --ratio:.95 }
+.lines .line:active { transform:scale(.94) }
+.lines .line small {
+  display:block; margin-top:.27em; font-size:clamp(14px,calc(1.2cqw + 8px),18px); line-height:1.6;
+  letter-spacing:.01em; font-weight:450; color:var(--faint); white-space:pre-wrap;
+}
+.lines .line.active small { color:color-mix(in srgb,var(--ink) 90%,transparent) }
+.lines .line.active span {
+  background-image:linear-gradient(to right,var(--accent) max(0%,var(--sung,0%) - 1.25%),var(--ink) min(100%,var(--sung,0%) + 1.25%));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.lines .line.gap { font-size:16px; line-height:1.5; padding-block:8px }
+.lines.browsing .line:not(.active) { --fade:.8 }
+.lines.plain .line { --fade:.92; --ratio:.95; cursor:default }
+.lines.plain .line:disabled { opacity:var(--fade) }
+/* Keep the scrolling viewport at full height. The mask clears the area under
+   the floating controls without changing any row or scroll coordinates. */
+#library .lyricBar ~ #panel #pane.lyrics {
+  mask-image:linear-gradient(transparent,#000 38px);
+  mask-position:0 -40px;
+  mask-repeat:no-repeat;
+  mask-size:100% calc(100% + 40px);
+  transition:mask-position 215ms cubic-bezier(.25,.7,.2,1) 90ms;
+}
+#library .lyricBar.barVisible ~ #panel #pane.lyrics {
+  mask-position:0 calc(clamp(52px,8.35vh,64px) - 5px);
+  transition:mask-position 145ms cubic-bezier(.2,.8,.2,1);
+}
+.lyricFinder { display:contents }
+#library .toolbar.lyricBar {
+  --unit:clamp(26px,4.55cqw,35px);
+  --circle:clamp(30px,5.1cqw,35px);
+  --open-width:min(290px,calc(100cqw - 215px));
+  --pad:clamp(7px,2cqw,22px);
+  position:absolute; inset:0 0 auto; z-index:5; height:clamp(52px,8.35vh,64px);
+  pointer-events:none; translate:0 -7px;
+  transition:opacity 175ms ease 90ms,translate 215ms cubic-bezier(.25,.7,.2,1) 90ms;
+  padding-inline:var(--pad) clamp(6px,1.4cqw,15px);
+}
+#librarySlot #library .lyricBar:not(.barVisible) { opacity:0 }
+#library .toolbar.lyricBar.barVisible {
+  pointer-events:auto; translate:0 0;
+  transition:opacity 135ms ease-out,translate 175ms cubic-bezier(.18,.85,.2,1);
+}
+.lyricBar h2 {
+  flex:none; margin:0 clamp(7px,1.9cqw,16px) 0 2px;
+  white-space:nowrap; font-size:clamp(16px,2.78cqw,19px); font-weight:650; color:var(--ink);
+}
+#library .lyricBar > button,
+#library .lyricBar #panelActions button {
+  width:var(--unit); height:var(--unit); margin:0; border-radius:10px; color:var(--faint);
+}
+#library .lyricBar > button svg,#library .lyricBar #panelActions button svg { width:17px; height:17px }
+#library .lyricBar #panelBack svg { width:20px; height:20px }
+#library .lyricBar #panelActions button.chosen {
+  color:var(--accent); background:var(--active);
+}
+#library .lyricBar > button[data-window] { border-radius:8px; height:30px }
+#library .lyricBar > button[data-window=close]:hover { color:white }
+#library .lyricBar .divider { flex:none; margin-inline:clamp(3px,1cqw,8px) }
+#library .lyricBar .restore { margin-right:2px }
+#library .lyricBar #listControls { margin-left:12px; gap:3px }
+.lyricBar #panelActions,.lyricExtras,.lyricSystem,.lyricSources,.lyricOffset,
+#library .lyricBar .lyricTools {
+  flex:none; display:flex; align-items:center; gap:0; min-height:0; padding:0; border:0;
+}
+.lyricBar #panelActions { margin-left:auto }
+#library .lyricBar .lyricTools { gap:4px }
+.lyricBar .lyricSystem { margin-left:clamp(3px,1cqw,10px) }
+.lyricBar .lyricOffset {
+  border-radius:20px; margin-left:1px;
+  background:color-mix(in srgb,var(--faint) 8%,transparent);
+  box-shadow:inset 0 0 0 1px var(--line);
+}
+#library .lyricBar #panelActions .offsetBtn {
+  width:27px; height:27px; border-radius:50%; border:0; line-height:1; font-size:17px; padding-bottom:2px;
+}
+#library .lyricBar #panelActions .offsetBtn:hover { background:var(--active); color:var(--accent) }
+.lyricBar .lyricTools .offset {
+  min-width:50px; width:50px; line-height:1; font-size:12px; font-weight:550; letter-spacing:-.1px;
+}
+#library .lyricBar #panelActions #translateLyrics {
+  transition:background-color .16s ease,color .16s ease,transform .15s ease,opacity .13s ease 70ms;
+}
+#library .lyricBar #panelActions #translateLyrics svg { width:19px; height:19px }
+#library .lyricBar #panelActions #translateLyrics[aria-checked=true] {
+  background:var(--active); color:var(--accent);
+}
+#library .lyricBar #panelActions #translateLyrics:active { transform:scale(.9) }
+.lyricBar #lyricMore { display:none }
+#library .lyricBar #panelActions #lyricMore svg { width:20px; height:20px; stroke-width:3 }
+#library .lyricBar #panelActions #lyricMore[aria-expanded=true] { color:var(--accent) }
+.lyricBar .lyricFinder {
+  display:block; position:relative; flex:none; width:var(--circle); height:var(--circle); z-index:3;
+}
+#library .lyricBar .lyricFinder .search {
+  --duration:180ms;
+  position:absolute; inset:0 auto auto 0; align-items:center; gap:0; padding:0; cursor:pointer;
+  border-radius:24px; width:var(--circle); height:var(--circle); overflow:hidden;
+  background:color-mix(in srgb,var(--ink) 7%,transparent);
+  transition:width var(--duration) cubic-bezier(.19,.85,.23,1),background-color .14s,border-color .15s;
+}
+.lyricBar .search > span {
+  flex:0 0 calc(var(--circle) - 2px); display:grid; place-items:center; height:100%; color:var(--faint);
+}
+#library .lyricBar .search input,#library .lyricBar #clear { opacity:0; transition:opacity 95ms }
+#library .lyricBar .search input { padding-right:8px; font-size:13px }
+#library .lyricBar .search input::placeholder { opacity:1 }
+#library .lyricBar #clear { margin-right:5px; border-radius:50% }
+#library .lyricBar .lyricFinder .search:is(.reveal,:focus-within) {
+  width:var(--open-width); background:var(--panel); border-color:var(--line);
+}
+#library .lyricBar .lyricFinder .search:focus-within { border-color:var(--accent-fill) }
+#library .lyricBar .search:is(.reveal,:focus-within) :is(input,#clear) { opacity:1; transition-delay:40ms }
+.lyricBar #listControls,.lyricBar .lyricSources,.lyricBar .lyricTools,.lyricBar #translateLyrics,
+.lyricBar #lyricMore,.lyricBar .lyricSystem {
+  transition:opacity .13s ease 70ms;
+}
+@container library (width < 975px) {
+  .lyricBar:has(.search:is(.reveal,:focus-within)) :is(#translateLyrics,.lyricSources,.lyricTools,#lyricMore) {
+    opacity:0; transition-delay:0s; pointer-events:none;
+  }
+}
+.libraryFull .lyricBar:has(.search:is(.reveal,:focus-within)) #listControls {
+  opacity:0; pointer-events:none; transition-delay:0s;
+}
+@container library (width < 1110px) {
+  .libraryFull .lyricBar:has(.search:is(.reveal,:focus-within)) :is(#translateLyrics,.lyricSources,.lyricTools) {
+    opacity:0; pointer-events:none; transition-delay:0s;
+  }
+}
+@container library (width < 590px) {
+  .lyricBar .lyricTools .offset { font-size:11.5px; min-width:48px; width:48px }
+  #library .lyricBar #panelActions .offsetBtn { width:24px; height:26px }
+  #library .lyricBar .lyricTools { gap:1px }
+}
+@container library (width < 880px) {
+  .libraryFull #library .toolbar.lyricBar { --unit:29px; --circle:32px; --pad:12px }
+  .libraryFull #library .lyricBar #listControls { gap:1px; margin-left:7px }
+}
+/* Collapse only the secondary actions when the split becomes narrow. */
+@container library (width < 542px) {
+  #library .toolbar.lyricBar { --unit:clamp(26px,8cqw,33px); --open-width:calc(100cqw - 205px) }
+  #library .lyricBar #lyricMore { display:inline-flex; margin-left:3px }
+  #library .lyricBar #lyricMore[aria-expanded=true] { color:var(--accent); background:var(--active) }
+  .lyricBar #lyricExtras {
+    position:absolute; top:calc(100% - 4px); right:8px; z-index:2;
+    display:flex; justify-content:center; flex-wrap:wrap; gap:5px; padding:7px;
+    width:max-content; max-width:calc(100% - 16px); border-radius:17px;
+    background:color-mix(in srgb,var(--panel) 94%,transparent); backdrop-filter:blur(25px) saturate(140%);
+    box-shadow:0 10px 33px #03132022; border:1px solid var(--line);
+    pointer-events:none; opacity:0; visibility:hidden; transform:translateY(-5px);
+    transition:opacity .12s,transform .16s ease-out,visibility 0s linear .16s;
+  }
+  .lyricBar #lyricExtras.open {
+    visibility:visible; opacity:1; pointer-events:auto; transform:none; transition-delay:0s;
+  }
+  #library .lyricBar #lyricExtras .lyricSystem { margin:0 }
+  #library .lyricBar #lyricExtras .lyricTools { padding:0 }
+  #library .lyricBar .lyricTools .offset { font-size:12px; min-width:50px; width:50px }
+  #library .lyricBar #panelActions .offsetBtn { width:26px; height:27px }
+}
+@container library (width < 385px) {
+  #library .toolbar.lyricBar { --open-width:calc(100cqw - 150px) }
+  .lyricBar h2 { display:none }
+  .lyricBar .lyricFinder { margin-left:4px }
+}
+@container library (width < 290px) {
+  #library .toolbar.lyricBar { --open-width:calc(100cqw - 53px); --unit:25px }
+  #library .lyricBar:has(.search:is(.reveal,:focus-within)) :is([data-window],.divider) { opacity:0; pointer-events:none }
+}
+@container library (width < 225px) {
+  #library .toolbar.lyricBar { --unit:23px; --circle:28px }
+  #library .lyricBar .divider { display:none }
+  #library .lyricBar #lyricMore,.lyricBar .lyricFinder { margin:0 }
+}
+@media (prefers-reduced-motion:reduce) {
+  #library .toolbar.lyricBar, #library .lyricBar ~ #panel #pane.lyrics,
+  #library .lyricBar :is(.search,button,input,div) { transition:none!important }
+}
+@media (prefers-reduced-motion:reduce){
+  .lines .line { transition:none }
+}
+
+/* Mini lyrics take the place of the artwork and credits. Keeping both boxes
+   in layout prevents a jump of the timeline or playback controls. */
+#miniNow,#miniTranslate { display:none }
+.lyricsTint {
+  position:absolute; inset:0; z-index:-1; pointer-events:none; opacity:0;
+  background:linear-gradient(180deg,#09111c85,#0a101b88 40%,#0a121c35);
+  transition:opacity .18s ease-out;
+}
+#miniLyrics {
+  --ink:#fff; --faint:#ffffffd4; --accent:var(--accent-bright);
+  position:absolute; top:var(--small-bar,60px); bottom:0; left:0; right:0; z-index:1;
+  visibility:hidden; opacity:0; pointer-events:none; overflow:hidden;
+  display:flex; flex-direction:column; min-height:0; color:white;
+  transform:translateY(8px); transition:opacity 135ms ease, transform 175ms ease, visibility 0s linear 175ms;
+}
+.compact:not(.changingMode) #stage,
+.compact:not(.changingMode) #deck .song {
+  transition:opacity 145ms ease, translate 180ms cubic-bezier(.22,.75,.18,1), visibility 0s;
+}
+.miniReading #miniLyrics {
+  opacity:1; transform:none; visibility:visible; pointer-events:auto;
+  transition:opacity 160ms ease-out,transform 185ms cubic-bezier(.21,.75,.22,1),visibility 0s;
+}
+.compact.miniReading:not(.changingMode) :is(#stage,#deck .song) {
+  visibility:hidden; opacity:0; translate:0 -6px; pointer-events:none;
+  transition:opacity 110ms ease,translate 165ms ease,visibility 0s linear 165ms;
+}
+.compact:not(.changingMode) #player:not(.swappingArt) .scene canvas { transition:opacity 175ms ease }
+.miniReading #scenery .scene canvas,.miniReading .lyricsTint { opacity:1 }
+.miniReading #player #brandbar :is(.brand,#discToggle) { display:none }
+.miniReading #player #brandbar #miniTranslate {
+  display:inline-flex; font-size:14px; font-weight:600;
+}
+.miniReading #miniTranslate[aria-checked=true] { color:var(--accent-bright); background:#ffffff15 }
+.miniReading #miniTranslate[aria-checked=false] { color:#ffffff9e }
+.miniReading #miniNow {
+  display:flex; flex:1; align-items:center; min-width:0; gap:clamp(6px,2.4cqw,11px);
+  margin-right:8px; animation:miniInfo .16s ease-out;
+}
+@keyframes miniInfo { from { opacity:0; translate:0 3px } }
+.miniReading #player #brandbar #miniHome {
+  --side:clamp(30px,min(9.2cqw,7.8vh),44px);
+  height:var(--side); width:var(--side); border-radius:22%; overflow:hidden;
+  background:#ffffff14; box-shadow:0 2px 8px #0002;
+}
+#miniCover { width:100%; height:100%; object-fit:cover; pointer-events:none }
+#miniNow>div { min-width:0; line-height:1.42 }
+#miniNow :is(strong,span) { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+#miniTitle { font-size:clamp(13px,3.8cqw,17px); font-weight:650 }
+#miniArtist { font-size:clamp(11px,3.1cqw,14px); color:#ffffffbd }
+#miniLyrics .lines {
+  padding-inline:clamp(16px,6.8cqw,54px); touch-action:pan-y;
+  mask-image:linear-gradient(transparent,#000 12%,#000 85%,transparent);
+}
+#miniLyrics .lines:not(.plain)::before { height:calc(48% - 22px) }
+#miniLyrics .lines:not(.plain)::after { height:52% }
+#miniLyrics .line {
+  max-width:680px; margin-inline:auto; text-align:center; transform-origin:center;
+  font-size:clamp(17px,min(5.7cqw,4.65vh),32px); line-height:1.36;
+  padding-block:clamp(7px,min(2.7cqw,2.2vh),16px); min-height:0;
+  letter-spacing:-.012em; text-wrap:balance;
+}
+#miniLyrics .line.active { text-shadow:0 1px 9px #10152122 }
+/* Leave more lines in the same place, fading just the area behind the controls. */
+.compact.miniReading:not(.changingMode) #player {
+  --lyrics-motion:205ms cubic-bezier(.16,.78,.24,1);
+}
+.compact.miniReading:not(.changingMode) #player.quiet {
+  --lyrics-motion:240ms cubic-bezier(.22,.7,.2,1) 125ms;
+}
+.compact.miniReading:not(.changingMode) #player #miniLyrics {
+  mask-image:linear-gradient(#000 calc(100% - 54px),transparent);
+  mask-position:0 calc(-1 * var(--lyrics-drop,0px)); mask-repeat:no-repeat;
+  transition:mask-position var(--lyrics-motion),opacity .16s ease,transform .18s ease;
+}
+.compact.miniReading:not(.changingMode) #player.quiet #miniLyrics { mask-position:0 0 }
+.compact.miniReading:not(.changingMode) #player #deck :is(#timeline,.time) {
+  z-index:2; translate:0 0; transition:translate var(--lyrics-motion);
+}
+.compact.miniReading:not(.changingMode) #player.quiet #deck :is(#timeline,.time) {
+  translate:0 var(--lyrics-drop,0px);
+}
+.compact.miniReading:not(.changingMode) #player #deck .transport { position:relative; z-index:2 }
+.compact.miniReading:not(.changingMode) #player:not(.quiet) #deck .transport {
+  transition:opacity 135ms ease 110ms,translate 175ms cubic-bezier(.18,.85,.2,1) 85ms;
+}
+.compact.miniReading:not(.changingMode) #player.quiet #deck .transport {
+  transition:opacity 125ms ease 40ms,translate 175ms ease 40ms;
+}
+#miniLyrics .line.near:not(.active):not(:hover) { --fade:.6; --ratio:.90 }
+#miniLyrics .line.mid:not(.active):not(:hover) { --fade:.44 }
+#miniLyrics .line small {
+  margin:.26em auto 0; font-size:clamp(12px,min(3.75cqw,3.1vh),18px); line-height:1.48;
+  text-wrap:balance;
+}
+#miniLyrics .line.gap { font-size:15px }
+#miniLyrics .emptyShelf { height:100%; color:#ffffffcc }
+#miniLyrics .emptyShelf p { margin:5px 0 12px }
+#miniLyrics .emptyShelf .primary { background:#ffffff24; color:white }
+/* Reserve space for the song details even at the smallest mini size. */
+:root.compact.miniReading #player #brandbar > button { width:clamp(23px,8.1cqw,36px) }
+@container player (width < 400px) {
+  .miniReading #player #brandbar { padding-inline:clamp(10px,4cqw,16px); gap:1px }
+  .miniReading #miniNow { gap:clamp(5px,2cqw,8px); margin-right:4px }
+}
+@container player (width < 310px) {
+  .miniReading #player #brandbar { padding-inline:8px; gap:0 }
+  .miniReading #player #brandbar #miniHome { --side:clamp(26px,9.7cqw,30px) }
+  .miniReading #miniNow { gap:5px; margin-right:2px }
+}
+@media (prefers-reduced-motion:reduce) {
+  #miniLyrics,.lyricsTint,.compact #player #stage,.compact #player #deck .song,
+  .compact #player #scenery .scene canvas { transition:none!important }
+  .miniReading #miniNow { animation:none }
+}
+
+#pane.settings .settingsFooter { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding-bottom:14px }

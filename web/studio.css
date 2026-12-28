@@ -1,0 +1,507 @@
+/* The tinted layer also keeps the library readable with Windows transparency disabled. */
+:root { --wash:rgba(252,253,250,.92) }
+:root.dark { --wash:rgba(16,24,27,.92) }
+.glass body { background:transparent }
+.glass #library { background:var(--wash); isolation:isolate }
+.glass #library:before { content:""; position:absolute; inset:-8%; z-index:-1; opacity:.105; background:var(--backdrop) center/cover; pointer-events:none }
+#library { overflow:hidden }
+
+.glass .track.current { background:color-mix(in srgb,var(--active) 94%,transparent) }
+.glass .search { background:#ffffff66 }
+.dark.glass .search { background:#ffffff10 }
+#brandbar { z-index:2; height:clamp(58px,9.8vh,82px); gap:6px }
+#brandbar button { color:#ffffffdf }
+#brandbar button:hover { background:#ffffff34 }
+#brandbar button.on {
+  color:var(--accent-bright);
+  background:color-mix(in srgb,var(--accent-deep) 54%,#11192290);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent-bright) 19%,transparent);
+}
+#brandbar button.on:hover { background:color-mix(in srgb,var(--accent-deep) 70%,#141b26bd) }
+#prefs { margin-left:auto }
+#prefs svg { width:19px; height:19px }
+#theme { margin-left:3px }
+#stage { flex:1; min-height:0; position:relative; display:grid; place-items:center; container-type:size }
+.shade::after {
+  opacity:0;
+  background:linear-gradient(180deg,#10202570,#0d22263d 30%,#08181db3 60%,#071b21f7 100%);
+}
+.vinyl .shade::before { opacity:0 }
+.vinyl .shade::after { opacity:1 }
+.scene img { transform-origin:50% 40% }
+.vinyl .scene img { transform:scale(1.045) }
+#record {
+  position:absolute; height:min(91cqh,68cqw,410px); aspect-ratio:1; border-radius:50%; transform:translateY(9.4%) scale(.875); opacity:0;
+  cursor:grab; pointer-events:none; touch-action:none;
+  /* One matte silhouette. No subpixel bevels or overlapping hairlines. */
+  background:#0a0c0f;
+  box-shadow:0 20px 40px #02070758,0 4px 10px #0003;
+}
+.vinyl.hasTrack:not(.spectrum) #record { opacity:1; transform:translateY(9.4%) scale(1); pointer-events:auto }
+
+/* Scope spacing transitions to the disc switch: resizing or scrubbing must
+   never inherit the animation. The record's spin stays on its child layer. */
+#player.swappingArt { --art-ease:180ms cubic-bezier(.32,0,.22,1) }
+#player.swappingArt .scene canvas,
+#player.swappingArt .shade::before,
+#player.swappingArt .shade::after { transition:opacity var(--art-ease) }
+#player.swappingArt .scene img { transition:transform var(--art-ease) }
+#player.swappingArt :is(#record,#orbit) { transition:opacity var(--art-ease),transform var(--art-ease) }
+:root:not(.changingMode) #player.swappingArt #deck { transition:padding-top var(--art-ease),padding-bottom var(--art-ease) }
+:root:not(.changingMode) #player.swappingArt #artist { transition:margin-top var(--art-ease) }
+:root:not(.changingMode) #player.swappingArt #timeline { transition:margin-top var(--art-ease),height var(--art-ease) }
+:root:not(.changingMode) #player.swappingArt .transport { transition:margin-top var(--art-ease),margin-bottom var(--art-ease) }
+@media (prefers-reduced-motion:reduce) {
+  #player.swappingArt :is(.scene canvas,#record,#orbit),
+  #player.swappingArt .shade::before,
+  #player.swappingArt .shade::after { transition:opacity 110ms ease-in-out!important }
+}
+#record:before,.grooves { position:absolute; inset:1.6%; border-radius:50% }
+/* Soft, widely separated bands survive fractional scaling without a beat
+   pattern. The two broad reflections belong to the room, not the label. */
+#record:before {
+  content:"";
+  background:
+    radial-gradient(circle closest-side,transparent 49%,#04060870 54%,transparent 57%,
+      #ffffff06 61%,#00000020 62.5%,transparent 64%,transparent 69%,#c0d0dd0b 70%,
+      #0001 71%,transparent 73%,transparent 79%,#0002 80%,#c7d8e20a 81%,transparent 83%,
+      #0a0c0f12 87%,#0a0c0f8c 92%,#0a0c0fea 97%,#0a0c0f 99%),
+    conic-gradient(from -43deg,#f3f9ff38 0deg,#c1d2dc26 9deg,#9badc309 24deg,transparent 36deg,
+      transparent 63deg,#bed3e00d 82deg,transparent 102deg,transparent 132deg,
+      #c3d5e20a 150deg,#e7ecf728 169deg,#e3e9eb35 180deg,#cad9ea13 197deg,
+      transparent 213deg,transparent 242deg,#aac1df0c 264deg,transparent 285deg,
+      transparent 316deg,#cedeec0b 337deg,#f3f9ff2b 354deg,#f3f9ff38 360deg),
+    radial-gradient(circle closest-side,#0a0b0d 50%,#15171b 64%,#0d0f13 85%,#0a0c0f 98%);
+}
+.grooves { display:grid; place-items:center; animation:spin 21s linear infinite; animation-play-state:paused }
+.playing.vinyl:not(.spectrum) #record:not(.held) .grooves { animation-play-state:running }
+@keyframes spin { to { transform:rotate(360deg) } }
+.grooves img { width:53%; height:53%; object-fit:cover; border-radius:50%; box-shadow:0 0 0 5px #101010,0 0 0 6px #ffffff3d,0 0 0 9px #0004 }
+.grooves i { position:absolute; width:5%; height:5%; border-radius:50%; background:radial-gradient(circle at 40% 25%,#fcfcfc,#74787a 47%,#181919 55%); box-shadow:0 0 0 1px #0004 }
+#deck { padding-bottom:clamp(16px,3.6vh,48px) }
+.vinyl #deck { padding-top:clamp(10px,2.4vh,24px) }
+.vinyl h1 { font-size:clamp(29px,3.25vw,46px) }
+.vinyl h1.long { font-size:clamp(23px,2.42vw,33px) }
+.vinyl #artist { margin-top:4px }
+.vinyl #timeline { margin-top:clamp(12px,2.8vh,33px); height:31px }
+.vinyl .transport { margin-top:clamp(14px,2.9vh,37px); margin-bottom:clamp(15px,3.8vh,54px) }
+#words { font-size:15px; font-weight:600 }
+#equalizer.on,#equalizer.enabled { color:var(--accent-bright) }
+#player :is(#mute,#loop,#equalizer,#words,#discToggle,#play) {
+  transition:color var(--accent-ease),background-color .16s,box-shadow .16s,transform .14s,opacity .14s;
+}
+#tabs nav { gap:clamp(15px,1.85vw,32px) }
+#tabs { position:relative }
+#tabs > button:not(#queueBack) { width:31px }
+#queueBack { min-width:0; max-width:65%; flex-shrink:1; overflow:hidden; white-space:nowrap; justify-content:flex-start }
+#manageList svg,.more svg { stroke-width:3.6; height:22px; width:22px }
+.track { position:relative }
+.track .more { display:none; position:absolute; right:17px; color:var(--faint) }
+.track:hover .more,.track:focus-within .more { display:flex }
+.track .more:hover { color:var(--accent) }
+.track:hover .length,.track:focus-within .length { visibility:hidden }
+.track .more svg { stroke-width:3.6 }
+#panel:not([hidden])~#menu { z-index:10 }
+#library:has(#panel:not([hidden])) :is(#list,#tabs,#empty,#playlistHeader) { display:none }
+#panel { display:flex; flex:1; flex-direction:column; min-height:0; padding:0 var(--gutter); overflow:hidden }
+#panel header { display:flex; align-items:center; border-bottom:1px solid var(--line); min-height:61px; margin:0; gap:8px }
+#panelBack { margin-left:0; border-radius:10px }
+#panel h2 { font-size:19px; margin:0; font-weight:600 }
+#panelActions { display:flex; gap:6px; margin-left:auto; align-items:center }
+#pane { min-height:0; flex:1; overflow:auto; scrollbar-width:thin; scrollbar-color:color-mix(in srgb,var(--accent) 32%,transparent) transparent; padding:16px 1px 24px }
+#prefs.selected,.chosen,#panelActions .chosen { background:var(--active); color:var(--accent) }
+.setting,.bind { display:flex; justify-content:space-between; align-items:center; gap:15px }
+.setting { min-height:68px; border-bottom:1px solid var(--line); padding:10px 0 }
+.setting strong { font-weight:600 }
+.setting small,.hint { display:block; font-size:13px; color:var(--faint); margin:3px 0 0 }
+.switch { width:36px; height:21px; border-radius:20px; background:#70888055; position:relative }
+.switch:after { content:""; position:absolute; top:3px; left:3px; width:15px; height:15px; background:white; box-shadow:0 1px 4px #10261d20; border-radius:50%; transition:transform .18s }
+.switch[aria-checked=true] { background:var(--accent-fill) }
+.switch[aria-checked=true]:after { transform:translateX(15px) }
+.bindings { padding:10px 0 }
+.bind { font-size:13px; padding:4px 0; color:var(--faint) }
+kbd { font:13px "Segoe UI",sans-serif; padding:3px 9px; background:var(--hover); border:1px solid var(--line); border-radius:6px; color:var(--ink) }
+button.quiet,button.textBtn,.primary,.chip,dialog button { width:auto; padding:0 14px; gap:6px; font-size:14px; font-weight:500 }
+button.quiet { margin-top:6px; color:var(--faint); background:var(--hover) }
+button.textBtn,.primary { color:var(--accent); background:var(--active) }
+button.textBtn:hover,.primary:hover { filter:brightness(.96) }
+button.textBtn svg { width:17px; height:17px }
+.chip { color:var(--faint); flex:1; border:1px solid var(--line); padding:0 5px }
+.chip.chosen { color:var(--accent); border-color:transparent }
+.presets { display:flex; gap:8px; margin:10px 0 22px }
+.bands { display:flex; justify-content:space-between; padding:20px 6px; border-radius:18px; background:var(--hover) }
+.fader { display:flex; align-items:center; flex-direction:column; gap:14px; flex:1; font-variant-numeric:tabular-nums; font-size:13px; color:var(--faint) }
+.fader span:first-child { font-weight:600; color:var(--accent) }
+.fader input { appearance:none; cursor:pointer; border-radius:8px; height:clamp(100px,28vh,280px); width:5px; writing-mode:vertical-lr; direction:rtl; background:linear-gradient(to top,var(--accent) var(--gain),#89999244 var(--gain)) }
+.fader input::-webkit-slider-thumb { appearance:none; border:1px solid #0001; width:17px; height:17px; border-radius:50%; box-shadow:0 1px 6px #23373036; background:white }
+.bass .fader { flex-direction:row-reverse; font-size:15px; gap:16px; padding:25px 5px }
+.bass .fader input { direction:ltr; writing-mode:horizontal-tb; height:5px; flex:1; width:auto; background:linear-gradient(to right,var(--accent) var(--gain),#89999244 var(--gain)) }
+.bass .fader span:first-child { width:55px; text-align:right }
+#pane.lyrics { padding:0; display:flex; flex-direction:column }
+.lines { position:relative; overflow-y:auto; flex:1; padding:calc(19vh - 14px) 0 26vh; scrollbar-width:none; mask-image:linear-gradient(transparent,black 10%,black 90%,transparent) }
+.lines.plain { padding:28px 0 }
+.line { display:block; min-height:38px; height:auto; border-radius:0; text-align:left; width:100%; white-space:pre-wrap; color:var(--muted); font-weight:600; padding:10px 0; font-size:clamp(17px,1.9vw,25px); line-height:1.5; transition:color .3s,opacity .3s; overflow-wrap:anywhere }
+.line.gap { font-size:16px; letter-spacing:4px; padding:0 }
+.line small { color:var(--faint); display:block; font-size:14px }
+.line:hover { color:var(--ink); background:transparent }
+.line:disabled { opacity:1 }
+.line.active span { background:linear-gradient(90deg,var(--accent) var(--sung,0%),var(--ink) var(--sung,0%)); background-clip:text; color:transparent }
+.line.active { font-weight:700 }
+.lyricTools { display:flex; justify-content:flex-end; align-items:center; min-height:56px; border-top:1px solid var(--line); gap:6px }
+.offsetBtn { font-size:18px; width:28px; height:28px; border:1px solid var(--line); border-radius:50% }
+.offset { text-align:center; width:53px; font-size:13px; font-variant-numeric:tabular-nums }
+.emptyShelf { display:flex; flex-direction:column; align-items:center; justify-content:center; height:85%; gap:4px; color:var(--faint) }
+.emptyShelf>svg { width:40px; height:40px }
+dialog { background:var(--panel); color:var(--ink); width:min(400px,90%); border-radius:21px; border:1px solid var(--line); padding:24px; outline:none; box-shadow:0 18px 55px #0e272b25 }
+dialog::backdrop { background:#031d2136; backdrop-filter:blur(5px) }
+dialog h3 { font-size:18px; margin:0 0 14px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+dialog footer { display:flex; gap:8px; justify-content:flex-end; margin-top:17px }
+.nameField { width:100%; border:1px solid var(--line); background:var(--hover); padding:11px 14px; border-radius:10px; font-size:14px; user-select:text }
+.nameField:focus { border-color:var(--accent) }
+.pickSongs { overflow:auto; max-height:45vh; scrollbar-width:thin; margin-top:9px }
+.optionRow { display:flex; padding:10px; align-items:center; justify-content:flex-start; gap:12px; width:100%; min-height:42px; height:auto; cursor:pointer; font-size:14px; overflow-wrap:anywhere; text-align:left; border-radius:8px }
+.optionRow input { accent-color:var(--accent); width:16px; height:16px; flex:none }
+.optionRow:hover { background:var(--hover) }
+.danger { color:#d55e56 }
+@media(max-width:975px) {
+  #tabs nav {gap:13px}
+  #tabs > button:not(#queueBack) { width:27px }
+  #count { display:none }
+  #tabs button[data-view],#shelves { font-size:14px }
+  #tabs button.selected { font-size:16px }
+  .track .more {right:11px}
+}
+@media(max-height:630px) {
+  .vinyl #deck { padding-top:9px }
+  .vinyl .transport { margin:12px -5px 14px }
+  #panel header { min-height:52px }
+}
+
+/* The search flyout floats above the clipped library without moving the song list. */
+#searchSuggestions {
+  position:fixed; z-index:21; top:0; left:0; padding:7px; overflow:auto;
+  color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:17px;
+  box-shadow:0 12px 35px #09182520,0 2px 6px #0918250c;
+  scrollbar-width:thin; scrollbar-color:var(--line) transparent; overscroll-behavior:contain;
+  opacity:0; visibility:hidden; pointer-events:none; transform:translateY(-5px) scale(.989);
+  transform-origin:top left;
+  transition:opacity 115ms ease,transform 145ms cubic-bezier(.2,.75,.2,1),visibility 0s linear 145ms;
+}
+.dark #searchSuggestions { border-color:#ffffff20; box-shadow:0 15px 37px #0005,0 2px 7px #0002 }
+.glass #searchSuggestions {
+  background:linear-gradient(132deg,color-mix(in srgb,var(--accent-fill) 10%,transparent),transparent 88%),
+    color-mix(in srgb,var(--panel) 91%,transparent);
+  backdrop-filter:blur(27px) saturate(145%);
+}
+#searchSuggestions.shown {
+  visibility:visible; pointer-events:auto; opacity:1; transform:none; transition-delay:0s;
+}
+.searchHeading {
+  display:flex; align-items:center; justify-content:space-between; height:30px;
+  padding:0 3px 0 10px; font-size:12px; font-weight:600; color:var(--muted);
+}
+.clearHistory {
+  width:auto; height:24px; padding:0 8px; border-radius:7px;
+  font-size:12px; font-weight:400; color:var(--muted);
+}
+.clearHistory:hover { color:var(--accent) }
+.searchRow { min-width:0; display:flex; align-items:center; border-radius:10px; transition:background 105ms }
+.searchRow:hover { background:var(--hover) }
+.searchRow:has([aria-selected=true]) { background:var(--active); color:var(--accent) }
+.searchChoice {
+  flex:1; min-width:0; padding:0 11px; justify-content:flex-start; gap:10px;
+  font-size:14px; height:36px; text-align:left;
+}
+.searchChoice:hover { background:transparent }
+.searchChoice:active { transform:scale(.985) }
+.searchChoice svg { width:15px; height:15px; color:var(--muted) }
+.searchChoice:has(img) { height:50px; padding-left:8px }
+.searchChoice img { width:34px; height:34px; border-radius:7px; object-fit:cover; flex:none }
+.searchText,.searchText small { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.searchText small,.searchKind { font-size:12px; color:var(--muted) }
+.searchKind { flex:none; margin-left:auto }
+.forgetSearch { color:var(--muted); width:26px; height:26px; margin-right:5px; border-radius:50%; opacity:0 }
+.forgetSearch svg { width:13px; height:13px }
+.forgetSearch:hover { color:var(--ink) }
+.searchRow:hover .forgetSearch,.searchRow:has([aria-selected=true]) .forgetSearch { opacity:1 }
+.frequentSearch { display:flex; flex-wrap:wrap; gap:6px; padding:3px 7px 7px }
+.frequentSearch .searchRow { background:color-mix(in srgb,var(--accent-fill) 13%,transparent); border-radius:16px; max-width:100% }
+.frequentSearch .searchChoice { flex:0 1 auto; width:auto; height:31px; font-size:13px; padding:0 3px 0 12px }
+.frequentSearch .forgetSearch { width:22px; height:22px; margin-right:4px; opacity:.72 }
+.frequentSearch .searchRow:hover,.frequentSearch .searchRow:has([aria-selected=true]) {
+  color:var(--accent); background:var(--active);
+}
+@media (hover:none) { .forgetSearch { opacity:.85 } }
+@media (prefers-reduced-motion:reduce) {
+  #searchSuggestions,.searchRow { transition:none }
+}
+
+
+/* Sona · season themes */
+
+/* Artwork is absolutely positioned; keep native buttons and all drag targets intact. */
+#player .fd-piece, #player .fd-piece * { pointer-events:none!important; user-select:none }
+#player .fd-piece { color:var(--fd-tint); fill:currentColor }
+#player[data-ornament] #thumb:before { opacity:0 }
+#player .fd-thumb {
+  position:absolute; top:50%; left:0; width:17px; height:17px;
+  translate:-50% -50%; overflow:visible;
+  filter:drop-shadow(0 1px 2px #1f171c66) drop-shadow(0 0 3px color-mix(in srgb,var(--fd-tint) 50%,transparent));
+  transition:scale .16s ease;
+}
+#player #timeline:is(:hover,.scrubbing) .fd-thumb { scale:1.16 }
+#player[data-ornament="christmas"] .brandName { position:relative; overflow:visible }
+#player .fd-hat {
+  position:absolute; left:-.34em; top:-.115em; width:.95em; height:.56em; overflow:visible;
+  rotate:-13deg; filter:drop-shadow(0 .035em .04em #1d091f54);
+}
+#player .fd-bow { filter:drop-shadow(0 2px 1px #3e031b55) }
+#player.fd-gold #armTravel > g:first-child path:nth-child(2) { stroke:#b98851 }
+#player.fd-gold #armTravel > g:first-child path:nth-child(3) { stroke:#ebc088 }
+#player.fd-gold #armTravel > g:first-child path:nth-child(4) { stroke:#fff0cb }
+#player.fd-gold #tonearm #nickel stop:nth-child(odd) { stop-color:#ffe3a9 }
+#player.fd-gold #tonearm #nickel stop:nth-child(even) { stop-color:#ae7247 }
+#player.fd-gold #record .grooves:after {
+  content:""; position:absolute; inset:1.6%; border-radius:50%; border:2px solid #f2ce86ad; pointer-events:none;
+}
+#player[data-ornament] #ringArt:after {
+  content:""; position:absolute; inset:0; border:2px solid color-mix(in srgb,var(--fd-tint) 73%,transparent); border-radius:inherit; pointer-events:none;
+}
+#player[data-ornament="moon"] #ringArt, #player[data-ornament="qixi"] #ringArt {
+  box-shadow:0 0 1px 2px #fff7dcda,0 0 22px 6px color-mix(in srgb,var(--fd-tint) 48%,transparent),
+    0 0 58px color-mix(in srgb,var(--fd-tint) 34%,transparent),0 12px 38px #02111c57;
+}
+#player[data-ornament="moon"] #record .grooves:after {
+  position:absolute; content:""; inset:0; border-radius:inherit;
+  background:conic-gradient(from -50deg,transparent 3%,#ffe8b31f 12%,transparent 22%,transparent 60%,#fff2dc12 68%,transparent 75%);
+  mask-image:radial-gradient(closest-side,transparent 57%,black 72%,transparent 100%); pointer-events:none;
+}
+#player[data-ornament] #love { position:relative }
+#player .fd-spark { width:10px; height:10px; position:absolute; top:calc(50% - 5px); left:calc(50% - 5px) }
+@keyframes fd-in { from {opacity:0} to {opacity:1} }
+@media (prefers-reduced-motion:no-preference){
+  #player.fd-motion :is(.fd-thumb,.fd-bow,.fd-hat,.fd-pin) { animation:fd-in .22s ease-out both }
+}
+#player #tonearm .fd-knot { pointer-events:none; animation:none; transition:none }
+
+
+/* Sona / seasonal player. The layers never own a pointer. */
+@property --fs-sky{syntax:'<color>';inherits:true;initial-value:#11384d}
+@property --fs-ink{syntax:'<color>';inherits:true;initial-value:#184651}
+@property --fs-air{syntax:'<color>';inherits:true;initial-value:#53869b}
+@property --fs-gold{syntax:'<color>';inherits:true;initial-value:#fff4c4}
+body{transition:--fs-sky .5s ease,--fs-ink .5s ease,--fs-air .5s ease,--fs-gold .5s ease}
+.fsGlow{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 17% 11%,color-mix(in srgb,var(--fs-air) 68%,transparent),transparent 46%),linear-gradient(150deg,var(--fs-sky),transparent 64%,var(--fs-ink));transition:opacity .34s}
+#panel:has(#pane:is(.festival,.festivalTune)){position:relative;isolation:isolate;padding-inline:clamp(14px,2.6vw,42px);container:festival / inline-size;}
+#panel:has(#pane:is(.festival,.festivalTune)) header{min-height:66px;gap:6px;border:0}
+#panel:has(#pane:is(.festival,.festivalTune)) h2{font-size:22px;letter-spacing:.02em}
+#panel:has(#pane:is(.festival,.festivalTune)) #panelActions{flex:1;margin:0 0 0 5px}
+.fsBadge{font-size:11px;letter-spacing:.05em;line-height:21px;padding:0 8px;border-radius:6px;background:color-mix(in srgb,var(--accent) 11%,transparent);color:var(--accent);font-weight:500}
+#pane:is(.festival,.festivalTune){padding:0 4px 17px;min-height:0;overscroll-behavior:contain;scrollbar-width:none;overflow-x:hidden}
+#pane.festival{container-type:size;scroll-padding-top:55px;overflow-anchor:none}
+#pane.festival::-webkit-scrollbar{display:none}
+.fsShelf{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:6px;z-index:3;min-height:49px;isolation:isolate}
+.fsShelf::before{content:'';position:absolute;inset:0 -4px 0;z-index:-1;background:color-mix(in srgb,var(--surface) 67%,transparent);backdrop-filter:blur(23px);opacity:0;transition:opacity .16s}
+.fsShelf.scrolled::before{opacity:1}
+.fsTabs{display:flex;align-items:center;gap:clamp(12px,4.4cqw,28px)}
+.fsTabs button,.fsTune{width:auto;height:42px;border-radius:8px;background:none;color:var(--faint);font-weight:500;font-size:14px;white-space:nowrap;position:relative}
+.fsTabs button:after{content:'';position:absolute;height:3px;background:var(--accent);width:20px;bottom:1px;border-radius:3px;scale:0 1;transition:scale .18s}
+.fsTabs button[aria-pressed=true]{color:var(--ink);font-weight:650}
+.fsTabs button[aria-pressed=true]::after{scale:1}
+.fsTabs button:hover{color:var(--ink)}
+.fsTune{font-size:13px;padding-inline:8px;gap:6px;background:var(--hover);height:30px}
+.fsTune:hover,.fsDone:hover{background:var(--active);color:var(--accent)}
+.fsTune svg{width:16px;height:16px}
+.fsGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2.65cqw,17px);margin-top:16px}
+.fsTile{position:relative;width:100%;aspect-ratio:1.33;height:auto;overflow:visible;border-radius:15px;color:#fff;text-align:left;isolation:isolate;background:#0e151d;transition:transform .25s,box-shadow .2s;outline-offset:2px}
+.fsTile::after{position:absolute;content:'';inset:-4px;pointer-events:none;border-radius:19px;border:1.75px solid transparent;transition:border-color .2s}
+.fsTile[aria-pressed=true]::after{border-color:var(--accent)}
+.fsTile:hover{transform:translateY(-2px);box-shadow:0 10px 19px #0002}
+.fsTile:active{transform:scale(.98)}
+.fsPicture,.fsPicture::after{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.fsPicture svg{width:100%;height:100%;transition:transform .65s cubic-bezier(.2,.74,.26,1)}
+.fsPicture::after{content:'';background:linear-gradient(0deg,#05060ad6,rgba(8,12,19,.51) 25%,transparent 62%);box-shadow:inset 0 0 0 1px #ffffff1a}
+.fsTile:hover .fsPicture svg{transform:scale(1.055)}
+.fsTile:hover .fsDrift{animation:fsBreeze 3.2s ease-in-out infinite alternate}
+@keyframes fsBreeze{to{transform:translate(4px,2px)}}
+.fsLabel{position:absolute;bottom:10%;left:9%;display:flex;flex-direction:column;gap:1px;text-shadow:0 1px 5px #0005}
+.fsLabel strong{font-size:clamp(15px,3.2cqw,19px);font-weight:650;line-height:1.42}
+.fsLabel small{font-size:clamp(11px,2.15cqw,13px);color:#fffD;letter-spacing:.015em}
+.fsTick{position:absolute;top:9%;right:7%;width:21px;height:21px;display:grid;place-items:center;border-radius:50%;background:#fffcf4;color:#1c2930;box-shadow:0 2px 9px #14152330;transform:scale(.65);opacity:0;transition:transform .23s,opacity .18s}
+.fsTick svg{width:14px;height:14px;stroke-width:2.6}
+.fsTile[aria-pressed=true] .fsTick{transform:scale(1);opacity:1}
+.fsBar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 4px 15px;border-top:1px solid var(--line);min-height:70px}
+.fsCaption{display:grid;gap:2px;min-width:0}
+.fsCaption strong{font-size:16px;font-weight:650}.fsCaption small{font-size:12px;color:var(--faint);white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.fsModes,.fsFaces{display:flex;align-items:center;border-radius:11px;background:color-mix(in srgb,var(--ink) 6%,transparent);padding:3px}
+.fsModes button,.fsFaces button{font-size:13px;width:auto;min-width:46px;padding:0 13px;color:var(--faint);height:30px;border-radius:8px;font-weight:500}
+.fsModes button[aria-pressed=true],.fsFaces button[aria-pressed=true]{color:var(--ink);background:color-mix(in srgb,var(--ink) 13%,transparent);box-shadow:0 1px 4px #10202012}
+:root:not(.dark) :is(.fsModes,.fsFaces) button[aria-pressed=true]{background:#fff}
+.fsDone,.fsReset,.fsDate button{width:auto;padding:0 16px;background:var(--hover);color:var(--accent);font-size:14px}
+#panel #panelActions button.fsDone{margin-left:auto;white-space:nowrap;width:auto;min-width:62px;height:32px;padding-inline:14px}
+#panel .fsOption .switch[aria-checked=true]{background:color-mix(in srgb,var(--accent) 78%,#365470)}
+#panel .fsOption .switch[aria-checked=true]::after{box-shadow:0 1px 3px #0003}
+#panel .fsModes button:focus-visible,#panel .fsFaces button:focus-visible{outline-offset:-2px}
+#panel #pane .fsOptions .fsDate input{max-width:160px}
+.fsOptions{padding:0 0 10px}.fsOptions h3{font-size:13px;margin:21px 0 5px;font-weight:600;color:var(--accent)}
+.fsOptions h3:first-child{margin-top:4px}
+.fsOption,.fsDate{display:flex;align-items:center;gap:10px;min-height:46px;border-bottom:1px solid var(--line);font-size:14px}
+.fsOption label,.fsDate span{flex:1;cursor:pointer}
+.fsOption output{width:39px;font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums;text-align:right}
+.fsOption input[type=range]{appearance:none;width:48%;height:22px;cursor:pointer}
+.fsOption input::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--accent) var(--val),var(--line) var(--val));height:4px;border-radius:3px}
+.fsOption input::-webkit-slider-thumb{appearance:none;width:14px;height:14px;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 15%,transparent);background:var(--accent);border-radius:50%;margin-top:-5px}
+.fsDate input,.fsOption select{font:inherit;color:var(--ink);background:var(--hover);border:1px solid var(--line);border-radius:8px;padding:5px 7px;min-height:32px}
+.fsOption option{background:var(--surface);color:var(--ink)}.fsDate{flex-wrap:wrap;padding:9px 0;border:0}
+.fsDate strong{font-size:13px;color:var(--faint)}.fsHelp{font-size:12px;color:var(--muted);display:block;margin:7px 0 12px}
+.fsReset{width:100%;margin-top:10px;height:42px}
+/* The first two interactive cards share a full row above the two trios. */
+@container festival (min-width:410px){
+  .fsGrid{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .fsTile{grid-column:span 2}
+  .fsTile:is(:nth-child(-n+2),:nth-last-child(-n+2)){grid-column:span 3;aspect-ratio:2.06}
+  .fsTile:is(:nth-child(-n+2),:nth-last-child(-n+2)) .fsLabel{left:6%}
+  .fsTile:is(:nth-child(-n+2),:nth-last-child(-n+2)) .fsTick{right:5%}
+  .fsTile{max-height:max(104px,calc((100cqh - 70px - 2 * clamp(11px,2.65cqw,19px)) / 3))}
+}
+@container festival (max-width:409px){.fsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.fsBar{padding-inline:0}.fsModes button{padding:0 9px;min-width:42px}.fsBar small{font-size:11px}.fsTabs{gap:15px}.fsShelf{min-height:42px}}
+@container festival (max-width:320px){.fsBar{flex-wrap:wrap}.fsTune span,.fsBadge{display:none}.fsTabs button{font-size:13px}.fsLabel small{display:none}.fsCaption{display:none}.fsModes,.fsModes button{flex:1}}
+@media(prefers-reduced-motion:reduce){.fsTile:hover .fsDrift{animation:none}.fsPicture svg,.fsTile,.fsGlow{transition:none}}
+
+@container festival (max-width:409px) {
+  .fsGrid:not(:has(.fsTile[hidden])) .fsTile:last-child,
+  .fsGrid .fsTile:nth-child(5):not([hidden]):has(+ [hidden]){grid-column:1/-1;aspect-ratio:2.55}
+}
+
+
+#player #festivalBoat{
+  position:absolute;top:0;left:0;width:260px;height:68px;display:block;z-index:3;
+  transform-origin:130px 85px;touch-action:none;cursor:grab;outline:none;
+  background:none;box-shadow:none;user-select:none;border:0;overflow:visible;
+  transition:opacity .13s;will-change:transform;animation:drAppear .28s backwards;
+}
+@keyframes drAppear{from{opacity:0}to{opacity:.99}}
+#player #festivalBoat:disabled{pointer-events:none}
+#player #festivalBoat.caught{cursor:grabbing}
+#player #festivalBoat *{pointer-events:none}
+#festivalBoat .drBody{position:absolute;inset:0 0 auto;height:90px;transition:transform .28s ease-in-out;transform-origin:50% 55%;}
+#festivalBoat .drHull{display:block;width:260px;height:90px;overflow:visible;filter:drop-shadow(0 3px 3px #082c35ad)}
+#festivalBoat:is(:hover,:focus-visible) .drHull{filter:drop-shadow(0 0 8px #fff1b2aa) drop-shadow(0 3px 3px #082c35ad)}
+#festivalBoat .drOar{transform:rotate(29deg);transform-origin:0 0}
+#festivalBoat .drFlag{transform-origin:142px 64px}
+#festivalBoat .drFoam{position:absolute;top:71px;left:0;width:260px;height:38px;overflow:visible;}
+#festivalBoat .drDrop{position:absolute;top:80px;background:#effffa;box-shadow:0 0 4px #73fff2;scale:2.4;border-radius:50%;opacity:0;}
+#festivalBoat.drStatic .drBody{transition:none}
+#player #festivalBoat.drStatic{animation:none}
+#player:has(#timeline.scrubbing) #festivalBoat{pointer-events:none}
+:root:not(.spectrum) #player:has(#timeline:hover #hoverTime:not([hidden])) #festivalBoat{opacity:.22!important}
+@media(prefers-reduced-motion:reduce){#player #festivalBoat{animation:none}#festivalBoat .drBody{transition:none}}
+
+#player #festivalBoat[data-rider="halloween"]{width:110px;transform-origin:55px 85px}
+#festivalBoat[data-rider="halloween"] .drBody{transition:none;width:260px;left:-75px;right:auto}
+#festivalBoat .rideHead{transform-origin:217px 25px}
+#festivalBoat .rideHand{transform-origin:54px 37px}
+#festivalBoat .rideLeg{transform-box:fill-box;transform-origin:50% 0}
+#festivalBoat .rideSpirit{transform-origin:130px 80px}
+#festivalBoat .rideEyes{transform-box:fill-box;transform-origin:center}
+#festivalBoat .rideParticle{position:absolute;pointer-events:none;opacity:0;background:currentColor;border-radius:50%;box-shadow:0 0 7px currentColor}
+#festivalBoat .rideParticle.star{clip-path:polygon(50% 0%,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+
+/* A single label and spectrum lane for the three riders, regardless of
+   playback, hover or whether the current artwork is wide or narrow. */
+:root:not(.spectrum,.miniReading) #player:is([data-ornament=christmas],[data-ornament=halloween],[data-ornament=duanwu]) #deck>.song {
+ padding-bottom:clamp(27px,3.9vh,32px);
+}
+#library #festivalRight:is([data-festival=moon],[data-festival=qixi],[data-festival=duanwu]) {
+ mask-image:linear-gradient(transparent 27px,#0002 48px,#000 74px,#000 82%,#0005);
+}
+
+
+/* A single attachment point, measured in the stage's local coordinates. */
+#stage .chRig {
+  --drop:min(21cqw,28cqh,calc(min(17.9cqw,24cqh,104px) * var(--ch-scale,1)));
+  width:var(--drop); height:calc(2 * var(--drop)); left:clamp(10px,calc(12.1cqw - var(--drop) * .5),105px);
+  position:absolute;top:0;transform-origin:50% 0;isolation:isolate;
+  user-select:none;pointer-events:none;will-change:transform;
+}
+.spectrum #stage .chRig{
+  --drop:min(17.7cqw,24cqh,calc(min(14.9cqw,20cqh,96px) * var(--ch-scale,1)));
+  left:clamp(8px,calc(9.6cqw - var(--drop) * .5),91px);
+}
+#stage .chRig > svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#stage .chRig .chCord,#stage .chRig svg,#stage .chRig svg *{pointer-events:none}
+#stage .chRig .chTouch{
+  position:absolute;left:7%;width:86%;top:7%;height:86%;background:none;box-shadow:none;transform:none;
+  border:0;padding:0;pointer-events:auto;cursor:grab;-webkit-app-region:no-drag;outline-offset:2px;
+}
+#stage .chRig .chTouch:disabled{pointer-events:none}
+#stage .chRig .chTouch:focus-visible{outline:1px dashed #fff8bb;border-radius:42%}
+#stage .chRig .chTouch,#stage #sonaCrackers .sc-hit{touch-action:none;cursor:grab}
+#stage .chRig.isHeld .chTouch,#stage #sonaCrackers.isHeld .sc-hit{cursor:grabbing}
+#stage .chRig.isHeld,#stage #sonaCrackers.isHeld {z-index:2}
+#stage .chRig .chTail,#stage #sonaCrackers .chTail{transform-box:fill-box;transform-origin:50% 0}
+#stage .chGlow {opacity:.72}
+#stage .chRig .chShade{filter:drop-shadow(0 3px 2px #0b091738)}
+#stage .chRig .chRosette,#stage .chRig .chBow,#stage .chRig .chEyes{
+  transform-box:fill-box;transform-origin:50% 50%
+}
+#stage .chRig .chHat{transform-origin:60px 80px}
+#stage .chSparkField{position:absolute;inset:0;width:100%;height:100%;overflow:visible;
+  pointer-events:none;z-index:1;contain:strict;user-select:none}
+#stage .chRig[data-season=lantern] .chShade{filter:drop-shadow(0 4px 3px #5c112950)}
+#stage .chRig[data-season=halloween] .chShade{filter:drop-shadow(1px 4px 3px #19092b66)}
+#stage #sonaCrackers{--garland:min(21cqh,15.5cqw,calc(min(17.6cqh,13cqw,90px) * var(--ch-scale,1)));left:clamp(7px,calc(9.8cqw - var(--garland)*.5),80px)}
+.spectrum #stage #sonaCrackers{--garland:min(17.5cqh,13cqw,calc(min(14.7cqh,10.8cqw,72px) * var(--ch-scale,1)));left:clamp(4px,calc(7.4cqw - var(--garland)*.5),70px)}
+#stage #sonaCrackers .sc-hang>svg{filter:drop-shadow(1px 3px 2px #2e0e203d)}
+#stage #sonaCrackers .sc-unit{transform-box:fill-box;transform-origin:50% 0}
+#stage #sonaCrackers .sc-hit{transition:none}
+#stage #sonaCrackers .sc-hit:disabled{pointer-events:none}
+@container (width < 175px) or (height < 110px){#stage .chRig{display:none}}
+.miniReading #stage .chRig,.libraryFull #stage .chRig{display:none}
+
+#stage .chRig .oqBlue,#stage .chRig .oqPink{transform-box:fill-box;transform-origin:50% 50%}
+#stage .chRig .chTouch:focus{outline-offset:1px}
+#panel .fsOption:has(#fs-charm:disabled) label{opacity:.45}
+
+
+/* Prefer the existing native toolbar, queue, lyrics and player controls. */
+#library:has(.sona-festival-air){isolation:isolate}
+#library #festivalRight{opacity:.56;transition:opacity .22s}
+#library:has(#panel:not([hidden]) #pane.festival) #festivalRight{opacity:1}
+#library:has(#panel:not([hidden]) #pane:not(.festival)) #festivalRight{opacity:.18}
+#library:has(#pane.lyrics) :is(#festivalRight,.sona-festival-air){opacity:.14}
+#library:has(#pane.lyrics) #festivalRight{mask-image:linear-gradient(90deg,transparent 22%,#000 95%)}
+#library #panel:has(#pane:is(.festival,.festivalTune)){margin-inline:0;padding-inline:clamp(12px,calc(7cqw - 12px),var(--gutter))}
+#library #panel:has(#pane:is(.festival,.festivalTune)) header{min-height:54px}
+#panel #pane .fsShelf.scrolled::before{background:color-mix(in srgb,var(--surface) 89%,transparent)}
+#library .fsGrid .fsTile .fsPicture:after{background:linear-gradient(0deg,#05060ad6,rgba(7,10,18,.60) 26%,transparent 62%)}
+#library .fsTile[aria-pressed=true]::after{border-width:2px;box-shadow:0 0 0 1px #08102044}
+#panel:has(#pane.festival) #fsToday{margin-left:auto;background:transparent;white-space:nowrap;font-size:12px;color:var(--faint);letter-spacing:0}
+#library .fsGrid{gap:clamp(11px,2.65cqw,19px)}
+#library .fsBar{padding-inline:4px}
+#panel #pane #festivalEntry{width:100%;min-width:0;height:auto;justify-content:space-between;gap:8px;text-align:left;border-radius:0;color:var(--ink);transition:background .16s}
+#festivalEntry .fsIntro{min-width:0;flex:1}
+#festivalEntry .fsIntro small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#festivalEntry .fsEnd{display:flex;align-items:center;gap:8px;color:var(--faint)}
+#festivalEntry .fsEnd i{display:grid;place-items:center}
+#festivalEntry .fsEnd svg{width:16px;height:16px}
+#festivalEntry .fsState{background:var(--active);color:var(--accent);padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+#festivalEntry:active{transform:none}
+#library #panel .fsOption label{white-space:nowrap}
+#library .fsCaption small{display:block;overflow:hidden}
+#library #pane.festival{scrollbar-width:none}
+#panel .fsReset{font-size:13px}
+#panel .fsTabs button,#panel .fsTune,.fsTile{touch-action:manipulation}
+.miniReading #festivalBoat,.miniReading #festivalSnow,.miniReading .chSparkField{display:none!important}
+.miniReading #player .sona-festival-air{opacity:.27}
+@media(max-height:660px){
+ #library #panel:has(#pane:is(.festival,.festivalTune)) header{min-height:44px}
+ #library .fsBar{min-height:48px;padding-block:4px}
+ #library .fsCaption small{display:none}
+}
+@container library (max-width:350px){
+ #library .fsOption input[type=range]{width:39%}
+ #library .fsOption{gap:5px}
+ #library .fsOption label{font-size:13px}
+ #library .fsTabs{gap:10px}
+}

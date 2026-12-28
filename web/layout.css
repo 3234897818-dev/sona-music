@@ -1,0 +1,670 @@
+﻿#playerSlot,#librarySlot { position:absolute; inset-block:0; overflow:clip; contain:strict }
+#playerSlot { left:0; width:33.57798165137615% }
+#librarySlot { left:33.57798165137615%; right:0; container:libraryFrame / inline-size }
+/* During the final glide, clip the library at its minimum usable width
+   instead of wrapping every lyric and track title into a vanishing column. */
+.settlingSplit #library { min-width:var(--return-width,188px) }
+@container libraryFrame (width < 188px) {
+  .draggingSplit #library { min-width:188px }
+  :is(.draggingSplit,.settlingSplit) #librarySlot::after {
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:var(--surface); opacity:clamp(0,calc((188px - 100cqw)/98px),1);
+  }
+}
+#player { width:100%; height:100%; container:player / inline-size }
+#library { width:100%; container:library / inline-size; overflow:clip }
+#brandbar { padding-inline:clamp(9px,6cqw,43px) }
+#player #deck {
+  width:min(100%,calc(max(752px,58vw) + var(--track-extra,0px)));
+  margin-inline:auto; padding-inline:clamp(11px,8.7cqw,64px);
+}
+/* Expand continuously over the final third of the split, not on release.
+   Keep the title, seek hit area, time labels and footer aligned. */
+#player #deck:has(> #timeline.meterWidth) {
+  --track-extra:calc(clamp(0px,28cqw - 18.2vw,128px)*var(--wide,1));
+  --track-lift:calc(clamp(0px,4.4cqw - 2.86vw,min(18px,2vh))*var(--wide,1));
+}
+#player .transport { max-width:max(468px,33vw); margin-inline:auto; width:100% }
+#player #record { height:520px; scale:calc(min(82cqh,74cqw,520px) / 520px); will-change:transform,scale }
+#player .credit h1 { font-size:clamp(19px,7.5cqw,42px) }
+#player .credit h1.long { font-size:clamp(18px,5.4cqw,32px) }
+#player .credit h1,#artist { font-kerning:normal }
+#artist { overflow:hidden; font-size:clamp(13px,4.2cqw,17px) }
+#timeline { margin-inline:-5px }
+#player .time { position:relative; top:calc(6px - 2px * var(--mini,0)) }
+#player #timeline:where(.meterEnabled) {
+  height:calc(30px + var(--track-lift,0px));
+  margin-top:calc(clamp(18px,3.8vh,42px) - .65*var(--track-lift,0px));
+}
+.vinyl #player #timeline:where(.meterEnabled) {
+  height:calc(31px + var(--track-lift,0px));
+  margin-top:calc(clamp(12px,2.8vh,33px) - .65*var(--track-lift,0px));
+}
+.libraryOnly,.playerOnly { display:none }
+.playerFull .playerOnly,.playerFull .smallOnly,.libraryFull .libraryOnly { display:inline-flex; align-items:center }
+.playerFull .smallOnly svg,.playerFull .playerOnly[data-window] svg { width:16px; height:16px }
+.playerFull #brandbar [data-window="close"]:hover { background:#c84749 }
+.playerFull #brandbar button[data-window] { width:32px; height:30px; border-radius:7px }
+.playerFull #brandbar [data-window="min"] { margin-left:8px }
+.libraryFull .toolbar .restore { margin-right:14px }
+.libraryFull #listControls { gap:5px; margin-left:clamp(10px,2vw,30px); color:var(--ink); app-region:no-drag }
+#listControls button { border-radius:50%; width:33px; height:33px }
+#listControls #listPlay { background:var(--accent); color:var(--surface) }
+#listPlay[data-icon="play"] svg { margin-left:2px }
+.libraryFull #tabs nav { gap:30px }
+.libraryFull .toolbar .search { width:32% }
+.libraryFull #pane.sound,.libraryFull #pane.settings { width:min(100%,800px); margin-inline:auto }
+.libraryFull #pane.lyrics .line { text-align:center }
+#splitter {
+  position:absolute; z-index:5; top:6px; bottom:6px; width:18px; left:0; will-change:transform;
+  cursor:col-resize; outline:0; touch-action:none; app-region:no-drag; display:grid; place-items:center;
+}
+.grip {
+  opacity:0; transform:scale(.85); pointer-events:none;
+  width:8px; height:56px; border-radius:8px; background:#f5faf9ea; box-shadow:0 1px 6px #0a252932,0 0 0 1px #17272218;
+  display:grid; place-items:center; transition:opacity .13s ease,transform .16s ease;
+}
+.grip:after { content:""; height:24px; width:2px; border-radius:2px; background:var(--accent-deep) }
+#splitter:hover .grip,.draggingSplit .grip { opacity:1; transform:scale(1) }
+#splitter:focus-visible { outline:1px solid var(--accent-fill); outline-offset:-8px }
+.draggingSplit { cursor:col-resize }
+/* Fold in the title bar controls while the library is being clipped.
+   At the snap threshold the hidden controls take up exactly zero space. */
+:root:is(.draggingSplit,.settlingSplit):not(.changingMode,.compact) #player #brandbar {
+  --edge-share:clamp(0,calc((100cqw - 100vw + 188px) / 188px),1);
+  --bar-space:clamp(2px,1cqw,6px);
+}
+:root:is(.draggingSplit,.settlingSplit):not(.changingMode,.compact) #player #brandbar :is(.playerOnly,.smallOnly) {
+  display:inline-flex; overflow:hidden; flex:none; pointer-events:none;
+  opacity:clamp(0,calc(1.55*var(--edge-share) - .55),1);
+  transition:none;
+  width:calc(36px*var(--edge-share));
+  margin-left:calc((var(--edge-share) - 1)*var(--bar-space));
+}
+:root:is(.draggingSplit,.settlingSplit):not(.changingMode,.compact) #player #brandbar [data-window="min"] {
+  margin-left:calc((var(--edge-share) - 1)*var(--bar-space) + 8px*var(--edge-share));
+}
+:root:is(.draggingSplit,.settlingSplit) #brandbar [data-window] { height:30px }
+:root:is(.draggingSplit,.settlingSplit) #brandbar [data-window] svg { width:16px; height:16px }
+.draggingSplit :is(#playerSlot,#librarySlot,.edge) { pointer-events:none }
+
+.libraryFull .grip,.playerFull .grip { width:10px; background:#eef8f6ab }
+.libraryFull .grip:after,.playerFull .grip:after {
+  width:5px; height:5px; border-radius:0; background:transparent; border-right:1.5px solid var(--accent-deep); border-top:1.5px solid var(--accent-deep);
+  transform:translateX(-1px) rotate(45deg);
+}
+.playerFull .grip:after { transform:translateX(1px) rotate(-135deg) }
+#list { contain:layout paint }
+.track .info :is(strong,small),.line small { width:fit-content; max-width:100% }
+.libraryFull .line small { margin-inline:auto }
+/* The empty portion of a lyric row belongs to the window. Only the words seek. */
+.line { pointer-events:none }
+.line:not(:disabled) :is(span,small) { pointer-events:auto; cursor:pointer }
+.line:active { transform:none }
+.track { content-visibility:auto; contain-intrinsic-block-size:var(--row); transition:background-color .18s }
+#tabs button.selected:after { animation:indicatorIn .22s ease-out; transform-origin:left center }
+@keyframes indicatorIn { from {transform:scaleX(.3);opacity:0} to {transform:scaleX(1);opacity:1} }
+#menu:not([hidden]),dialog[open] { animation:popIntoView .18s ease-out }
+@keyframes popIntoView { from {opacity:0;transform:translateY(-5px)} to {opacity:1;transform:none} }
+.dark .track.current .info small,.dark .track.current .length { color:color-mix(in srgb,var(--accent) 14%,#edf0f3) }
+#tabs nav button { font-weight:400 }
+#tabs nav button.selected { font-weight:600 }
+/* Vary spacing with each pane, including between the old breakpoints. */
+@media all {
+  #library { --gutter:clamp(12px,3.05vw,48px) }
+  /* Interpolate through short window heights instead of jumping at 630px. */
+  #library .toolbar { height:clamp(61px,calc(10vh + 1px),74px) }
+  #library #tabs { height:clamp(52px,calc(10vh - 10px),63px); margin-top:-7px }
+  #library #menu:is([data-owner="sort"],[data-owner="add"]) { margin-top:-7px }
+  #library #panel header { min-height:clamp(52px,calc(9vh - 5px),61px) }
+  .vinyl #player #deck { padding-top:clamp(9px,calc(5vh - 19px),min(2.4vh,24px)) }
+  .vinyl #player .transport { margin-block:clamp(12px,calc(6vh - 23px),min(2.9vh,37px)) clamp(14px,calc(9vh - 38px),min(3.8vh,54px)) }
+  #library .toolbar { padding-inline:clamp(8px,calc(7cqw - 9px),var(--gutter)) clamp(6px,2cqw,14px) }
+  #library .toolbar > button { width:clamp(25px,calc(4cqw + 12px),36px) }
+  #library .divider { margin-inline:clamp(2px,calc(3cqw - 5px),9px) }
+  #library .search { flex-shrink:1; min-width:0; padding-inline:clamp(4px,2cqw,13px); gap:clamp(3px,1.5cqw,9px); overflow:hidden }
+  #library .search input { min-width:0 }
+  #library #tabs,#library #panel { margin-inline:clamp(7px,calc(7cqw - 9px),var(--gutter)) }
+  #library #panel { padding-inline:0 }
+  #library #list { padding-inline:clamp(4px,calc(7cqw - 20px),calc(var(--gutter) - 12px)) }
+  #library .track { gap:clamp(5px,calc(3cqw - 2px),15px); padding-inline:clamp(6px,2.6cqw,12px) clamp(7px,2.8cqw,17px) }
+  #library .track .more { right:clamp(6px,2.6cqw,17px) }
+  #library .track .thumb { width:clamp(32px,18cqw,calc(var(--row) - 23px)); height:auto; aspect-ratio:1 }
+  #library .track .length { opacity:clamp(0,calc((100cqw - 280px) / 12px),1); width:clamp(23px,calc(100cqw - 240px),41px); overflow:hidden; white-space:nowrap; flex:none }
+  #library .track .equal { width:clamp(0px,calc(100cqw - 311px),19px); margin:0; flex:none; overflow:hidden }
+  #library .track .equal i { flex:none }
+  #library .track button:not(.more) { width:clamp(23px,calc(100cqw - 197px),31px); overflow:hidden }
+  #library #tabs nav { gap:clamp(3px,calc(8cqw - 23px),min(32px,3.1cqw)) }
+  #library #tabs nav button { font-size:clamp(12px,calc(1.2cqw + 10px),15px); gap:0 }
+  #library #tabs nav button.selected { font-size:clamp(12px,calc(2cqw + 8px),19px) }
+  #library #count { display:inline-block; overflow:hidden; text-align:right; max-width:clamp(0px,calc(100cqw - 412px),64px); max-height:24px; margin:0; text-indent:6px; opacity:clamp(0,calc((100cqw - 476px)/12px),1) }
+  #library #tabs > button:not(#queueBack) { width:clamp(0px,calc(33cqw - 74px),31px); overflow:hidden }
+  #library #tabs > button:not(#queueBack) svg { max-width:100% }
+  #library #tabs nav { min-width:0; overflow:clip; overflow-clip-margin:1px }
+  #library .track .info strong { font-size:clamp(14px,calc(.8cqw + 11.5px),16px) }
+  #library .track .info small { font-size:clamp(12px,calc(1cqw + 10px),14px) }
+  #player .brand { gap:clamp(3px,calc(100cqw - 146px),11px); padding-block:3px; min-width:0; overflow:hidden; white-space:nowrap; font-size:clamp(17px,7cqw,25px); padding-left:4px }
+  #player .brand .emblem { flex:none }
+  #player :is(#deck,#brandbar) { opacity:clamp(0,calc((100cqw - 70px) / 76px),1) }
+  #library :is(.toolbar,#tabs,#list,#panel) { opacity:clamp(0,calc((100cqw - 90px) / 96px),1) }
+  #library .search input::placeholder { opacity:clamp(0,calc((100cqw - 295px) / 22px),1) }
+  #player #brandbar { gap:clamp(2px,1cqw,6px) }
+  #player #brandbar button { width:clamp(24px,10cqw,36px) }
+  #player #love { width:clamp(0px,calc(100cqw - 188px),42px); overflow:hidden }
+  #player #play { width:clamp(42px,19cqw,min(8.7vh,78px)); height:auto; aspect-ratio:1 }
+  #player :is(#next,#prev) { width:clamp(27px,13cqw,42px) }
+  #player :is(#volumeControl,#loop) { flex:none; width:clamp(13px,calc(25cqw - 24px),32px) }
+  #player :is(#mute,#loop) svg { max-width:100% }
+}
+@media all {
+  #scenery { will-change:transform; left:50%; translate:-50% 0 }
+  /* Keep both crops stable when only the presentation changes. */
+  #scenery .scene canvas { left:50%; width:100vw; translate:-50% 0 }
+  .glass #library:before { width:105vw; inset-inline:auto 0; will-change:transform }
+}
+/* A compact player can be wider than a normal one. Only an explicit mode
+   change switches the controls. The same record, cover and audio stay live. */
+.compact:not(.changingMode) #librarySlot,
+:is(.compact,.changingMode) #splitter { display:none }
+.compact:not(.changingMode) #playerSlot { width:100% }
+.changingMode #librarySlot { background:var(--surface); pointer-events:none }
+.changingMode #library {
+  --gutter:clamp(12px,calc(var(--shelf-w)*.0305),48px);
+  width:var(--shelf); height:var(--shelf-h); contain:strict; will-change:opacity;
+}
+.changingMode #library .toolbar { height:clamp(61px,calc(var(--shelf-h)*.10 + 1px),74px) }
+.changingMode #library #tabs { height:clamp(52px,calc(var(--shelf-h)*.10 - 10px),63px) }
+.changingMode #library #panel header { min-height:clamp(52px,calc(var(--shelf-h)*.09 - 5px),61px) }
+.changingMode #library:before { width:calc(var(--shelf-w)*1.05) }
+.changingMode #library .line:not(.gap) { font-size:clamp(17px,calc(var(--shelf-w)*.019),25px) }
+.changingMode #library .lines:not(.plain) { padding-block:calc(var(--shelf-h)*.19 - 14px) calc(var(--shelf-h)*.26) }
+#player #record:before { opacity:clamp(.16,calc((min(82cqh,74cqw) - 80px) / 175px),1) }
+:is(.compact,.changingMode) #player {
+  --mini:1; --wide:calc(1 - var(--mini));
+  --small-bar:clamp(46px,12vh,72px);
+  --small-inset:clamp(13px,6cqw,38px);
+  --small-size:clamp(19px,min(7cqw,5.6vh),36px);
+  --small-gap:clamp(8px,2.6vh,26px);
+}
+:is(.compact,.changingMode) #player #brandbar {
+  height:calc(var(--wide)*clamp(58px,9.8vh,82px) + var(--mini)*var(--small-bar));
+  padding-inline:calc(var(--wide)*clamp(9px,6cqw,43px) + var(--mini)*var(--small-inset))
+                 calc(var(--wide)*clamp(9px,6cqw,43px) + var(--mini)*clamp(9px,3.2cqw,26px));
+  gap:calc(var(--wide)*clamp(2px,1cqw,6px) + var(--mini)*2px);
+}
+:is(.compact,.changingMode) #player .brand {
+  font-size:calc(var(--wide)*clamp(17px,7cqw,25px) + var(--mini)*clamp(17px,5.6cqw,25px));
+  gap:calc(11px - var(--mini)*4px);
+}
+:is(.compact,.changingMode) #player .emblem { scale:calc(1 - var(--mini)*.16) }
+:is(.compact,.changingMode) #player #brandbar button {
+  width:calc(var(--wide)*clamp(24px,10cqw,36px) + var(--mini)*clamp(28px,9.1cqw,36px));
+  flex-shrink:0;
+}
+:is(.compact,.changingMode) #player #brandbar .smallOnly {
+  display:flex; height:32px; overflow:hidden;
+}
+:is(.compact,.changingMode):not(.playerFull) #player #brandbar .smallOnly {
+  width:calc(var(--mini)*clamp(28px,9.1cqw,36px));
+  opacity:clamp(0,calc(var(--mini)*2.5 - 1.5),1);
+  margin-left:calc(-1 * var(--wide) * clamp(2px,1cqw,6px));
+}
+:is(.compact,.changingMode) .smallOnly svg { width:15px; height:15px }
+:is(.compact,.changingMode) #player #brandbar [data-window="close"]:hover { background:#c84749 }
+.changingMode.playerFull #player #brandbar .playerOnly { width:calc(var(--wide)*32px); opacity:var(--wide); overflow:hidden }
+.changingMode.playerFull #brandbar [data-window="min"] { margin-left:calc(8px*var(--wide)) }
+:is(.compact,.changingMode) #player #record {
+  scale:calc(min((82cqh - 2cqh * var(--mini)),(74cqw - 4cqw * var(--mini)),520px) / 520px);
+}
+:is(.compact,.changingMode) #player #deck {
+  padding-bottom:calc(var(--wide)*clamp(16px,3.6vh,48px) + var(--mini)*clamp(13px,4.9vh,42px));
+}
+:is(.compact,.changingMode).vinyl #player #deck {
+  padding-top:calc(var(--wide)*clamp(9px,calc(5vh - 19px),min(2.4vh,24px)) + var(--mini)*clamp(6px,1.8vh,18px));
+}
+:is(.compact,.changingMode) #player .credit h1 {
+  font-size:calc(var(--wide)*clamp(19px,7.5cqw,42px) + var(--mini)*var(--small-size));
+}
+:is(.compact,.changingMode) #player .credit h1.long {
+  font-size:calc(var(--wide)*clamp(18px,5.4cqw,32px) + var(--mini)*clamp(17px,min(5.5cqw,4.9vh),29px));
+}
+:is(.compact,.changingMode) #player #artist {
+  font-size:calc(var(--wide)*clamp(13px,4.2cqw,17px) + var(--mini)*clamp(12px,min(3.9cqw,3.1vh),17px));
+}
+:is(.compact,.changingMode) #player #timeline {
+  height:calc(30px - 4px * var(--mini) + var(--track-lift,0px));
+  margin-top:calc(var(--wide)*clamp(18px,3.8vh,42px) + var(--mini)*var(--small-gap) - .65*var(--track-lift,0px));
+}
+:is(.compact,.changingMode).vinyl #player #timeline {
+  height:calc(31px - 5px * var(--mini) + var(--track-lift,0px));
+  margin-top:calc(var(--wide)*clamp(12px,2.8vh,33px) + var(--mini)*var(--small-gap) - .65*var(--track-lift,0px));
+}
+:is(.compact,.changingMode) #player .time { font-size:calc(14px - var(--mini)*1.5px) }
+:is(.compact,.changingMode) #player .transport {
+  margin-block:calc(var(--wide)*clamp(16px,3.5vh,48px) + var(--mini)*clamp(9px,3.1vh,31px))
+               calc(var(--wide)*clamp(25px,5.5vh,66px));
+}
+:is(.compact,.changingMode).vinyl #player .transport {
+  margin-block:calc(var(--wide)*clamp(12px,calc(6vh - 23px),min(2.9vh,37px)) + var(--mini)*clamp(9px,3.1vh,31px))
+               calc(var(--wide)*clamp(14px,calc(9vh - 38px),min(3.8vh,54px)));
+}
+:is(.compact,.changingMode) #player #play {
+  width:calc(var(--wide)*clamp(42px,19cqw,min(8.7vh,78px)) + var(--mini)*clamp(43px,min(16cqw,11vh),70px));
+}
+#library .toolbar > #equalizer { margin-left:auto }
+#library .toolbar > #prefs { margin-left:3px }
+#library .toolbar #equalizer svg { width:18px; height:18px }
+#library .toolbar #equalizer:is(.on,.enabled) { color:var(--accent); background:var(--active) }
+@container library (width < 330px) {
+  #library .toolbar:not(.lyricBar) > button { width:clamp(21px,9cqw,28px) }
+  #library .toolbar:not(.lyricBar) .search { flex:1 }
+  #library .toolbar:not(.lyricBar) .search:focus-within { position:absolute; inset-inline:7px; width:auto; z-index:4; background:var(--panel) }
+}
+@media (prefers-reduced-motion:reduce) { #menu:not([hidden]),dialog[open],#tabs button.selected:after {animation:none} }
+
+/* The display layers share a centerline. Only the range receives input. */
+#meter {
+  position:absolute; top:0; left:6px; width:calc(100% - 12px); height:100%;
+  opacity:0; transform:scaleY(.12); transform-origin:center; pointer-events:none;
+}
+/* Gain headroom above and below the rail. Trade a little bottom padding for
+   the taller waveform without moving the record, title or pointer target. */
+#player #deck:has(> #timeline.meterEnabled) {
+  --meter-space:clamp(4px,calc(1.8vh - 4px),12px);
+  margin-bottom:calc(-1 * var(--meter-space));
+}
+#player #timeline.meterEnabled + .time { margin-top:calc(1px + var(--meter-space)) }
+#timeline.meterEnabled #meter {
+  height:calc(100% + 2 * var(--meter-space)); top:calc(-1 * var(--meter-space));
+}
+#timeline { --meter-ease:180ms cubic-bezier(.32,0,.22,1) }
+#timeline .rail,#meter {
+  transition:opacity var(--meter-ease),transform var(--meter-ease);
+}
+#timeline .rail { transition:opacity var(--meter-ease),transform var(--meter-ease),height .16s }
+#timeline.meterEnabled::before {
+  content:""; position:absolute; inset:-11px -12px;
+}
+#timeline.showMeter #meter { opacity:1; transform:scaleY(1) }
+#timeline.showMeter .rail { opacity:0; transform:translateY(-50%) scaleY(.35) }
+#timeline.showMeter #hoverTime { display:none }
+@media (prefers-reduced-motion:reduce) {
+  #timeline .rail,#meter { transition:opacity 110ms ease-in-out!important }
+}
+
+/* Only the ring uses the compact deck. Keep the slider's full drag area
+   and let the stage inherit the space saved between the controls. */
+:root.spectrum #player #deck {
+  padding-top:calc(var(--wide,1)*clamp(8px,1.65vh,19px) + var(--mini,0)*clamp(5px,1.3vh,14px));
+  padding-bottom:calc(var(--wide,1)*clamp(16px,3.6vh,48px) + var(--mini,0)*clamp(11px,4vh,36px));
+}
+:root.spectrum #player #artist { margin-top:3px }
+:root.spectrum #player #timeline {
+  height:calc(28px - 3px*var(--mini,0));
+  margin-top:calc(var(--wide,1)*clamp(8px,1.5vh,20px) + var(--mini,0)*clamp(6px,1.8vh,18px));
+}
+:root.spectrum #player .transport {
+  margin-block:calc(var(--wide,1)*clamp(9px,2vh,27px) + var(--mini,0)*clamp(7px,2vh,21px))
+               calc(var(--wide,1)*clamp(11px,2.8vh,40px));
+}
+
+/* The outermost sound peaks fit inside the same responsive stage as vinyl.
+   Keep the raster size independent of split drags and mini-player motion. */
+#orbit {
+  position:absolute; width:540px; height:540px; border-radius:50%;
+  scale:calc(min(100cqh,86cqw,620px) / 540px);
+  display:grid; place-items:center; isolation:isolate; pointer-events:none;
+  opacity:0; transform:scale(.89); will-change:transform,opacity,scale;
+  background:radial-gradient(circle, #0a16252b 0 27%, #07142018 38%, transparent 69%);
+}
+:is(.compact,.changingMode) #orbit {
+  scale:calc(min((100cqh - 2cqh * var(--mini)),(86cqw - 6cqw * var(--mini)),620px) / 540px);
+}
+.spectrum.hasTrack #orbit { opacity:1; transform:scale(1) }
+#orbit::before {
+  content:""; position:absolute; inset:-7%; border-radius:50%; pointer-events:none;
+  background:radial-gradient(circle closest-side,transparent 37%,#091422 69%,transparent 99%);
+  opacity:var(--rim-wash,0); transition:opacity 360ms ease-in-out;
+}
+@media (prefers-reduced-motion:reduce) { #orbit::before { transition:none } }
+#ringBars { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+#ringArt {
+  display:grid; place-items:center; position:relative;
+  width:47%; height:47%; overflow:hidden; border-radius:50%;
+  background:#1d2e38;
+  box-shadow:0 0 0 1.7px #ffffff78,0 0 0 8px #ffffff0f,0 12px 38px #02111c57;
+  pointer-events:none;
+}
+.spectrum.hasTrack #ringArt { pointer-events:auto }
+#ringArt:hover { transform:scale(1.025) }
+#ringArt:active { transform:scale(.98) }
+#ringCover { display:block; position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+#faceMenu {
+  position:absolute; z-index:6; padding:5px; background:var(--panel);
+  width:min(160px,calc(100% - 16px)); border:1px solid var(--line);
+  color:var(--ink); border-radius:13px; box-shadow:0 8px 26px #08111e38;
+}
+#faceMenu:not([hidden]) { animation:popIntoView .15s ease-out }
+#faceMenu button {
+  justify-content:start; width:100%; padding:0 9px; gap:8px;
+  height:35px; border-radius:8px; font-size:14px; white-space:nowrap;
+}
+#faceMenu svg { width:17px; height:17px }
+@container player (width < 178px) { #faceMenu button { gap:4px; padding:0 6px } }
+#faceMenu .mark { margin-left:auto; opacity:0 }
+#faceMenu button[aria-pressed=true] .mark { opacity:1 }
+#faceMenu button[aria-pressed=true],.faceChoices button[aria-pressed=true] { color:var(--accent); background:var(--active) }
+#faceMenu button:hover { background:var(--line) }
+.faceSetting { flex-wrap:wrap; row-gap:6px }
+.faceChoices { display:flex; padding:3px; border-radius:11px; background:var(--hover); margin-left:auto; max-width:100% }
+.faceChoices button { font-size:13px; width:auto; min-width:0; padding:0 10px; height:30px; border-radius:8px; white-space:nowrap }
+@container library (width < 355px) { .faceChoices button { padding-inline:5px } }
+
+/* Keep the spectrum and its highlight stationary. Only the album spins. */
+#ringCover { transform-origin:center; animation:spin 21s linear infinite paused }
+.playing.spectrum.hasTrack #ringCover { animation-play-state:running }
+
+/* Leave room for accents and descenders inside clipped or clamped lines.
+   Compensate outside the title so the artwork and seek row stay in place. */
+#player .credit { display:flex; flex-direction:column }
+#player .credit h1 { line-height:1.5; margin-block:-.17em }
+#player #artist { line-height:1.54 }
+#player :is(#title,#artist),.info strong,.info small { margin-inline:-2px; padding-inline:2px }
+.track .info :is(strong,small) { max-width:calc(100% + 4px) }
+.info strong,.info small { line-height:1.52 }
+#queueName { min-width:0; overflow:hidden; text-overflow:ellipsis; line-height:1.5 }
+#queueBack [data-icon],#qcount { flex:none }
+/* One continuous lyric gradient across all wrapped fragments, in reading order. */
+.line.active span { padding-block:.09em; -webkit-box-decoration-break:slice; box-decoration-break:slice }
+
+/* A single surface system for hover help, seek previews and notices. */
+#tip,#hoverTime,#notice {
+  --tip-a:#88d9c8; --tip-b:#b2d5e9;
+  --base:#f9fbfc; --ink-tip:#15242c; --mix:25%; --veil:100%;
+  --rim:#ffffffbb;
+  background:var(--base);
+  background:linear-gradient(115deg,
+    color-mix(in srgb,color-mix(in srgb,var(--base),var(--tip-a) var(--mix)) var(--veil),transparent),
+    color-mix(in srgb,color-mix(in srgb,var(--base),var(--tip-b) var(--mix)) var(--veil),transparent));
+  color:var(--ink-tip); border:1px solid var(--rim);
+  box-shadow:0 5px 18px #04111e21,0 1px 4px #04111e15;
+  font-weight:500; line-height:1.55; pointer-events:none;
+  overflow-wrap:anywhere;
+}
+.dark :is(#tip,#hoverTime,#notice) {
+  --base:#1e2b39; --ink-tip:#fff; --mix:29%; --rim:#ffffff42;
+}
+.glass :is(#tip,#hoverTime,#notice) {
+  --veil:88%; backdrop-filter:blur(18px) saturate(145%);
+}
+#tip {
+  position:fixed; z-index:21; width:max-content; max-width:min(328px,calc(100vw - 18px));
+  padding:5px 11px; border-radius:11px; font-size:13px; text-align:center;
+  visibility:hidden; opacity:0; transform:translateY(3px);
+  transition:opacity 100ms ease-out, transform 130ms ease-out,visibility 0s linear 100ms;
+}
+#tip.shown { visibility:visible; opacity:1; transform:none; transition-delay:0s }
+#hoverTime {
+  width:max-content; white-space:nowrap; overflow-wrap:normal;
+  padding:3px 9px; border-radius:9px; font-variant-numeric:tabular-nums; z-index:2;
+}
+/* Keep the preview clear of the heart when the song and timeline are close. */
+.compact #hoverTime { --cue-clearance:26px; top:calc(50% - 10px); padding:1px 7px; line-height:1.4; border-radius:7px }
+@container player (width < 352px) { #hoverTime { --cue-clearance:26px } }
+#notice { width:max-content; text-align:center }
+@media (prefers-reduced-motion:reduce) {
+  #ringCover { animation:none }
+  #tip { transition:none }
+}
+/* Keep panel labels readable all the way to the splitter's stop. */
+#library #panel header { gap:clamp(2px,calc(8cqw - 15px),8px) }
+#library #panel h2 { white-space:nowrap; font-size:clamp(15px,calc(5cqw + 6px),19px) }
+#panelActions { min-width:0; gap:clamp(1px,calc(6cqw - 12px),6px) }
+#panelActions button:not(.textBtn,.switch),#panelBack { width:clamp(27px,calc(9cqw + 10px),36px) }
+#panelActions .textBtn {
+  white-space:nowrap; gap:clamp(2px,calc(5cqw - 8px),6px);
+  font-size:clamp(12px,calc(3cqw + 6.6px),14px);
+  padding-inline:clamp(4px,calc(12cqw - 18px),14px);
+}
+#pane.sound .presets { gap:clamp(2px,calc(6cqw - 10px),8px) }
+#pane.sound .chip {
+  font-size:clamp(12px,calc(4cqw + 4px),14px);
+  padding-inline:clamp(0px,calc(6cqw - 12px),5px); white-space:nowrap;
+}
+#pane.sound .bands .fader { font-size:clamp(11px,calc(4cqw + 4px),13px); white-space:nowrap }
+#pane.sound .bass .fader { gap:clamp(6px,calc(9cqw - 11px),16px); white-space:nowrap }
+.bass .fader input { min-width:0 }
+.bass .fader span { flex:none }
+.lyricTools .offset { flex:none; min-width:58px; white-space:nowrap }
+@container library (width < 270px) {
+  #library .lyricTools { flex-shrink:0; justify-content:center; padding:8px 0 }
+  #library .bind { flex-wrap:wrap; gap:4px; padding-block:7px }
+  #library .track .more { width:24px }
+  #library #menu { min-width:min(174px,calc(100% - 12px)); max-width:calc(100% - 12px); right:6px }
+  #menu button { padding-inline:7px; gap:5px; height:auto; min-height:39px; line-height:1.5 }
+  #library .toolbar .search:focus-within { position:absolute; z-index:3; inset-inline:7px; width:auto; background:var(--panel) }
+  #library .toolbar .search:focus-within input::placeholder { opacity:1 }
+}
+/* The vinyl, arm and cue arc share one 520-unit coordinate system.
+   Only the grooves rotate. The pivot stays fixed as the deck resizes. */
+#tonearm,#turnDial {
+  position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none;
+}
+#tonearm { filter:drop-shadow(1px 5px 4px #06101a73) }
+#armSweep,#armTravel { transform-origin:260px -84px; transform-box:view-box }
+#armSweep { transform:rotate(-6deg) }
+#armSweep.following { transition:transform .26s linear }
+#landingGuide { opacity:0; transition:opacity .14s; transform-origin:260px -84px; transform-box:view-box }
+#record.movingArm #landingGuide { opacity:1 }
+#tonearm { touch-action:none; outline:0 }
+.vinyl.hasTrack:not(.spectrum) #record:not(.held) :is(#armGrip,#pivotGrip) {
+  pointer-events:all; touch-action:none; cursor:grab;
+}
+.vinyl.hasTrack:not(.spectrum) #record.movingArm :is(#armGrip,#pivotGrip) { cursor:grabbing }
+#tonearm:focus-visible #pivotGrip { stroke:var(--accent-bright); stroke-width:3 }
+#record.movingArm #tonearm { filter:drop-shadow(2px 9px 6px #06101a80) }
+@media(prefers-reduced-motion:reduce) { #armSweep.following,#landingGuide { transition:none } }
+#turnDial { opacity:0; transition:opacity .16s ease-out }
+#record.held #turnDial { opacity:1 }
+#record .grooves { pointer-events:none; will-change:transform,rotate }
+#record #labelHit {
+  position:absolute; inset:24.35%; width:auto; height:auto; border-radius:50%; 
+  background:transparent; touch-action:none; transform:none;
+}
+#labelHit:focus-visible { outline:4px solid var(--accent-bright); outline-offset:3px }
+#record.held,#record.held #labelHit { cursor:grabbing }
+#brandbar #words { font-size:15px; font-weight:600 }
+#player :is(button,input):focus-visible { outline-color:var(--accent-bright) }
+#cueArc,#ringCue,#landingGuide { stroke:var(--accent-bright); transition:stroke var(--accent-ease) }
+#player .cueLight { fill:var(--accent-bright); transition:fill var(--accent-ease) }
+#player .brandName {
+  opacity:clamp(0,calc((100cqw - 178px) / 16px),1);
+  overflow:hidden; line-height:1.45; min-width:0;
+}
+@container player (width < 200px) {
+  #player .brand .emblem { scale:clamp(.79,calc(100cqw / 186px),1) }
+}
+@media (prefers-reduced-motion:reduce){
+  #armSweep,#armTravel,#turnDial { transition:none }
+}
+
+/* Desktop lyrics and spectrum keep independent, persistent controls. */
+#pane .desktopSetting { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:9px 12px }
+.surfaceControls { grid-column:1/-1; display:flex; align-items:center; flex-wrap:wrap; gap:6px; padding:2px 0 5px }
+.scaleRow { display:flex; align-items:center; gap:9px; flex:1 1 125px; min-width:0; padding-inline:6px }
+.scaleRow output { font-variant-numeric:tabular-nums; width:41px; text-align:right; font-size:13px; color:var(--muted) }
+.scaleRow input {
+  flex:1; min-width:34px; width:100%; height:5px; appearance:none; cursor:pointer;
+  border-radius:12px; background:linear-gradient(90deg,var(--accent) var(--percent),#89999245 var(--percent));
+}
+.scaleRow input::-webkit-slider-thumb {
+  appearance:none; width:14px; height:14px; border-radius:50%; background:var(--accent);
+  border:2px solid var(--panel); box-shadow:0 1px 4px #0b273337;
+}
+.scaleRow input:focus-visible { outline:2px solid var(--accent); outline-offset:4px }
+.scaleRow input:disabled { opacity:.48; cursor:default }
+.surfaceControls button { min-width:52px; width:auto; height:30px; font-size:13px; border-radius:9px; background:var(--hover) }
+.surfaceControls button:not(:disabled):hover { color:var(--accent); background:var(--active) }
+.surfaceControls .pin[aria-pressed=true] { color:var(--accent); background:var(--active) }
+@container library (width < 330px) {
+  .surfaceControls .scaleRow { flex-basis:100% }
+  .surfaceControls { justify-content:flex-end }
+}
+
+
+/* Turn the artwork and analyzer together under the hand, with a stationary
+   cue between them. Outside of scrubbing only the cover spins on its own. */
+.spectrum.hasTrack #orbit { pointer-events:auto; cursor:grab; touch-action:none }
+#orbit #ringArt { touch-action:none }
+#orbit.held,#orbit.held #ringArt { cursor:grabbing }
+#orbit.held #ringArt { transform:none }
+#orbit.held #ringCover { animation-play-state:paused }
+#orbit.held :is(#ringCover,#ringBars) { will-change:rotate }
+#ringDial { position:absolute; inset:0; width:100%; height:100%; opacity:0; pointer-events:none; transition:opacity 130ms ease-out }
+#orbit.held #ringDial { opacity:1 }
+@media(prefers-reduced-motion:reduce){ #ringDial { transition:none } }
+
+
+/* Layout is independent of pointer presence. Moving the controls must never
+   change the height of the artwork stage, title, timeline or time labels. */
+#player {
+  --control-fade:opacity 135ms ease-out,translate 175ms cubic-bezier(.18,.85,.2,1);
+}
+.miniReading #player.quiet {
+  --control-fade:opacity 175ms ease 90ms,translate 215ms cubic-bezier(.25,.7,.2,1) 90ms;
+}
+#player #brandbar,#player #deck .transport {
+  transition:var(--control-fade);
+}
+#player #love,.miniReading #player #brandbar > button {
+  transition:var(--control-fade),background-color .14s,color .14s,transform .14s;
+}
+:root:not(.changingMode) #player.swappingArt #deck .transport {
+  transition:margin-top var(--art-ease),margin-bottom var(--art-ease),var(--control-fade);
+}
+/* Only the toolbar buttons fade. The nested cover stays with the track title. */
+:root.compact.miniReading #player.quiet #brandbar > button {
+  opacity:0; translate:0 -7px; pointer-events:none;
+}
+.miniReading #player.quiet #deck .transport {
+  opacity:0; translate:0 7px; pointer-events:none;
+}
+#player #brandbar #desktopBars svg { width:19px; height:19px; stroke-width:2.15 }
+#player #brandbar #desktopBars.on { color:var(--accent-bright) }
+@container player (width < 174px) {
+  #player #brandbar { gap:1px; padding-inline:8px }
+  #player #brandbar button { width:clamp(22px,14.8cqw,24px) }
+  #player #brandbar .brand { padding-left:0 }
+}
+/* Size the wordmark from the room left by the actual window controls. */
+#player #brandbar .brand { flex:1 1 0; container:wordmark / inline-size }
+#player #brandbar .brandName {
+  font-size:clamp(15px,calc((100cqw - 50px) / 5.25),25px);
+  letter-spacing:-.035em; opacity:clamp(0,calc((100cqw - 84px) / 9px),1);
+}
+#player .brandSuffix { font-weight:500 }
+@container wordmark (width < 134px) {
+  #player #brandbar .brandName { font-size:clamp(14px,calc((100cqw - 43px) / 5.15),17px) }
+  #player .brand .emblem { margin-right:-5px }
+}
+@container wordmark (width < 115px) {
+  #player .brandSuffix { display:none }
+  #player #brandbar .brandName { font-size:17px }
+}
+:is(.compact,.changingMode) #player #brandbar .brand { padding-left:0; gap:calc(11px - 5px * var(--mini)) }
+:is(.compact,.changingMode) #player #brandbar .brandName {
+  font-size:clamp(14px,calc((100cqw - 36px) / 5.25),23px);
+}
+@container wordmark (width >= 108px) {
+  :is(.compact,.changingMode) #player .brandSuffix { display:inline }
+}
+@container player (width < 200px) {
+  #player .brand .emblem { opacity:clamp(0,calc((100cqw - 32px) / 9px),1) }
+}
+
+/* Reserve just one button at the left end of the transport. The small
+   floating range opens towards the right, clear of Previous and Play. */
+#volumeControl {
+  position:relative; display:flex; align-items:center; justify-content:center;
+  height:42px; z-index:2;
+}
+#player #mute { width:100%; color:#ffffffde }
+#volumeTray {
+  --reach:clamp(0px,calc(56cqw - 96px),46px);
+  --lift:clamp(4px,calc(5vh - 20px),23px);
+  position:absolute; bottom:calc(100% + var(--lift));
+  left:var(--reach); width:clamp(96px,calc(48cqw - 55px),148px); height:27px;
+  display:flex; align-items:center; padding:0 11px;
+  border:1px solid #ffffff26; border-radius:18px;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--accent-deep) 43%,#101922dd),#192329ed);
+  backdrop-filter:blur(20px) saturate(145%); box-shadow:0 5px 17px #030a1126;
+  visibility:hidden; pointer-events:none; opacity:0; transform:translate(-5px,5px) scale(.94);
+  transform-origin:left bottom;
+  transition:opacity 110ms ease-out,transform 145ms ease-out,visibility 0s linear 150ms;
+}
+#volumeTray::before {
+  content:""; position:absolute; left:calc(-1 * var(--reach) - 1px); right:0; top:0;
+  bottom:calc(-1 * var(--lift) - 18px);
+  clip-path:polygon(0 0,100% 0,100% 55%,0 100%);
+}
+#player #volume { position:relative; flex:1; min-width:0; width:100%; height:25px; touch-action:none }
+#player #volumeControl.open #volumeTray {
+  visibility:visible; opacity:1; pointer-events:auto; transform:none;
+  transition:opacity 120ms ease-out,transform 175ms cubic-bezier(.18,.86,.23,1);
+}
+:is(.changingMode,.draggingSplit) #player #volumeControl.open #volumeTray,
+.miniReading #player.quiet #volumeControl.open #volumeTray { pointer-events:none }
+:is(.compact,.changingMode) #volumeTray { --lift:clamp(5px,calc(5.5vh - 16px),19px) }
+@container player (width < 242px) {
+  #volumeTray {
+    left:0; top:calc(100% + 2px); bottom:auto; height:24px;
+    width:clamp(99px,72cqw,138px); transform-origin:top left;
+  }
+  #volumeTray::before { inset:-12px auto auto 0; width:29px; height:12px; clip-path:none }
+  #player #volume { height:22px }
+}
+@media (prefers-reduced-motion:reduce) {
+  #player #brandbar,#player #deck .transport,#player #love,#volumeTray { transition:none!important }
+}
+
+/* First launch. Only the right panel offers import; the left deck retains its proportions. */
+#empty:not(.welcome) :is(.welcomeArt,small),#empty.welcome>span { display:none }
+#empty.welcome { text-align:center; padding:20px 16px 52px; overflow:auto; min-height:0 }
+#empty.welcome p { font-size:23px; font-weight:650; color:var(--ink); margin:24px 0 7px }
+#empty.welcome small { font-size:13px; color:var(--faint); line-height:1.65 }
+.emptyButtons { display:flex; justify-content:center; flex-wrap:wrap; gap:10px }
+#empty.welcome .emptyButtons { margin-top:24px }
+#empty.welcome button { border-radius:12px; padding-inline:19px; height:39px; font-weight:550; transition:transform .16s,filter .16s }
+#empty.welcome button:hover { filter:brightness(1.12) }
+#empty.welcome #emptyAction { background:#202b36; color:#fff }
+.dark #empty.welcome #emptyAction { background:#f0f2f3; color:#162631 }
+#empty.welcome #pickFiles { background:var(--hover); box-shadow:inset 0 0 0 1px var(--line); color:var(--ink) }
+.welcomeArt { position:relative; width:146px; height:104px; margin-bottom:3px; flex:none }
+.welcomeArt i { position:absolute; width:82px; height:94px; border-radius:12px; left:32px; top:0; box-shadow:inset 0 0 0 1px #fff3,0 8px 16px #16233723; transform-origin:50% 95%; transition:transform .37s cubic-bezier(.2,.72,.22,1) }
+.welcomeArt i:first-child { transform:rotate(-17deg) translate(-16px,4px); background:linear-gradient(150deg,#173841,#74b4b1 58%,#e9d9bd) }
+.welcomeArt i:nth-child(2) { transform:rotate(17deg) translate(16px,4px); background:linear-gradient(145deg,#2b365e,#8886ae 60%,#ffcbb5) }
+.welcomeArt i:last-child { overflow:hidden; background:radial-gradient(circle at 54% 42%,#ffe7b6 0 15%,transparent 16%),linear-gradient(#583953,#ea8b71 60%,#ffcf87) }
+.welcomeArt i:last-child::before,.welcomeArt i:last-child::after { position:absolute; content:""; border-radius:50%; background:#553f55; height:72px; width:136px; left:-16px; top:51px; transform:rotate(-20deg) }
+.welcomeArt i:last-child::after { background:#26283b; top:62px; left:-51px; transform:rotate(16deg) }
+@media(prefers-reduced-motion:no-preference) {
+  .welcomeArt:hover i:first-child { transform:rotate(-22deg) translate(-23px,5px) }
+  .welcomeArt:hover i:nth-child(2) { transform:rotate(22deg) translate(23px,5px) }
+  .welcomeArt:hover i:last-child { transform:translateY(-5px) }
+}
+:root:not(.hasTrack) #player {
+  background:radial-gradient(ellipse at 70% 40%,#f1ab82,transparent 50%),
+    linear-gradient(165deg,#292d4c 3%,#815366 37%,#704449 58%,#161d32 85%);
+}
+:root:not(.hasTrack):not(.miniReading) #player #record {
+  opacity:1; transform:translateY(9.4%) scale(1); pointer-events:none
+}
+:root:not(.hasTrack) #record .grooves img {
+  background:radial-gradient(circle at 50% 50%,#282231 0 3%,transparent 3.5%,transparent 38%,#fff5 38.6%,transparent 39.4%),
+    linear-gradient(130deg,#fce1b4,#ee936e 50%,#904b55 90%);
+}
+:root:not(.hasTrack) #label:not([src]) { font-size:0; color:transparent }
+@container library (width < 290px) {
+  #empty.welcome { padding-inline:8px }
+  #empty.welcome .emptyButtons { flex-direction:column }
+  #empty.welcome p { font-size:19px }
+}
